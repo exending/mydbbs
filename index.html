@@ -55,16 +55,39 @@
         ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.5); border-radius: 10px; }
         ::-webkit-scrollbar-thumb { background: #FFD1DC; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #FF9EB5; }
+
         @keyframes floatIn {
             from { opacity: 0; transform: translateY(14px) scale(0.98); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
         .animate-float-in { animation: floatIn 0.35s ease-out forwards; }
+
         @keyframes slideDown {
             from { opacity: 0; transform: translate(-50%, -20px); }
             to { opacity: 1; transform: translate(-50%, 0); }
         }
         .animate-slide-down { animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* 平滑收合動畫 */
+        .collapsible-content {
+            display: grid;
+            grid-template-rows: 1fr;
+            transition: grid-template-rows 0.3s ease, opacity 0.25s ease;
+            opacity: 1;
+        }
+        .collapsible-content.is-collapsed {
+            grid-template-rows: 0fr;
+            opacity: 0;
+        }
+        .collapsible-inner {
+            overflow: hidden;
+        }
+        .chevron-icon {
+            transition: transform 0.28s ease;
+        }
+        .is-collapsed-btn .chevron-icon {
+            transform: rotate(-180deg);
+        }
     </style>
 </head>
 <body class="antialiased pb-16">
@@ -82,104 +105,96 @@
             <p class="text-macaron-subtext text-sm sm:text-base">每天記錄一件值得感恩的小事，把溫暖與祝福通通收藏起來 ✨</p>
         </header>
 
-        <!-- GitHub 同步設定列 -->
-        <section class="bg-white/85 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-soft border border-white mb-6">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <!-- GitHub 同步設定列（可收起/展開） -->
+        <section class="bg-white/85 backdrop-blur-md rounded-3xl shadow-soft border border-white mb-5 overflow-hidden">
+            <div id="gh-panel-header" class="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 cursor-pointer select-none hover:bg-white/50 transition-colors" role="button" tabindex="0" aria-expanded="false" aria-controls="gh-panel-body">
                 <h2 class="text-base font-bold flex items-center gap-2 text-macaron-text">
                     <i class="ph-bold ph-github-logo text-xl"></i>
                     GitHub 同步設定（cont.csv）
                 </h2>
                 <div class="flex items-center gap-2">
-                    <button type="button" id="gh-import-btn" class="px-3 py-1.5 rounded-xl bg-macaron-blue/60 hover:bg-macaron-blue text-xs font-bold text-macaron-text">
-                        立即匯入 cont.csv
+                    <button type="button" id="gh-import-btn" class="px-3 py-1.5 rounded-xl bg-macaron-blue/60 hover:bg-macaron-blue text-xs font-bold text-macaron-text transition-colors">
+                        立即匯入
                     </button>
-                    <button type="button" id="gh-export-btn" class="px-3 py-1.5 rounded-xl bg-macaron-mint/70 hover:bg-macaron-mint text-xs font-bold text-macaron-text">
-                        立即匯出至 cont.csv
+                    <button type="button" id="gh-export-btn" class="px-3 py-1.5 rounded-xl bg-macaron-mint/70 hover:bg-macaron-mint text-xs font-bold text-macaron-text transition-colors">
+                        立即匯出
+                    </button>
+                    <button type="button" id="gh-toggle-btn" class="w-8 h-8 rounded-full bg-white/80 hover:bg-macaron-lavender/40 flex items-center justify-center text-macaron-text border border-black/5" aria-label="展開或收起 GitHub 設定">
+                        <i class="ph-bold ph-caret-up chevron-icon"></i>
                     </button>
                 </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <input id="gh-token" type="password" placeholder="GitHub PAT（寫入 cont.csv 用，存於本機）" class="px-3 py-2 rounded-xl bg-white border border-macaron-lavender focus:outline-none">
-                <input id="gh-branch" type="text" value="main" placeholder="分支（預設 main）" class="px-3 py-2 rounded-xl bg-white border border-macaron-lavender focus:outline-none">
-                <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-macaron-butter/30 cursor-pointer font-medium">
-                    <input id="gh-auto-export" type="checkbox" checked class="rounded">
-                    關閉網頁時嘗試匯出至 GitHub
-                </label>
+
+            <div id="gh-panel-body" class="collapsible-content is-collapsed">
+                <div class="collapsible-inner">
+                    <div class="px-5 sm:px-6 pb-5 pt-1 border-t border-black/5">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs mt-3">
+                            <input id="gh-token" type="password" placeholder="GitHub PAT（寫入 cont.csv 用，存於本機）" class="px-3 py-2 rounded-xl bg-white border border-macaron-lavender focus:border-macaron-lavenderDark focus:outline-none">
+                            <input id="gh-branch" type="text" value="main" placeholder="分支（預設 main）" class="px-3 py-2 rounded-xl bg-white border border-macaron-lavender focus:border-macaron-lavenderDark focus:outline-none">
+                            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-macaron-butter/30 cursor-pointer font-medium">
+                                <input id="gh-auto-export" type="checkbox" checked class="rounded">
+                                關閉網頁時嘗試匯出至 GitHub
+                            </label>
+                        </div>
+                        <p id="gh-status" class="text-[11px] text-macaron-subtext mt-2.5">
+                            啟動時會自動從 https://exending.github.io/mydbbs/cont.csv 匯入尚未存在的日期；寫入需提供具 Contents 權限的 Token。
+                        </p>
+                    </div>
+                </div>
             </div>
-            <p id="gh-status" class="text-[11px] text-macaron-subtext mt-2">
-                啟動時會自動從 https://exending.github.io/mydbbs/cont.csv 匯入尚未存在的日期；寫入需提供具 Contents 權限的 Token。
-            </p>
         </section>
 
-        <!-- 上方操作區：記錄表單 + CSV 匯入/匯出 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
-            <section class="lg:col-span-7 bg-white/85 backdrop-blur-md rounded-3xl p-6 sm:p-7 shadow-soft border border-white">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 id="form-title" class="text-lg font-bold flex items-center gap-2 text-macaron-text">
-                        <span class="w-8 h-8 rounded-full bg-macaron-pink flex items-center justify-center text-macaron-text">
-                            <i class="ph-bold ph-pencil-simple-line"></i>
-                        </span>
-                        記錄今天的恩典
-                    </h2>
+        <!-- 上方操作區：記錄表單 + CSV 匯出（可收起/展開） -->
+        <section class="bg-white/85 backdrop-blur-md rounded-3xl shadow-soft border border-white mb-8 overflow-hidden">
+            <div id="op-panel-header" class="flex flex-wrap items-center justify-between gap-3 px-6 sm:px-7 py-4 cursor-pointer select-none hover:bg-white/50 transition-colors" role="button" tabindex="0" aria-expanded="true" aria-controls="op-panel-body">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-macaron-pink flex items-center justify-center text-macaron-text">
+                        <i class="ph-bold ph-pencil-simple-line"></i>
+                    </span>
+                    <h2 id="form-title" class="text-lg font-bold text-macaron-text">記錄今天的恩典</h2>
                     <span id="existing-badge" class="hidden text-xs font-medium px-3 py-1 rounded-full bg-macaron-butter text-macaron-text border border-macaron-butterDark/40">
-                        此日期已有紀錄（編輯模式）
+                        此日期已有紀錄
                     </span>
                 </div>
-
-                <form id="grace-form" class="space-y-4">
-                    <div>
-                        <label for="grace-date" class="block text-sm font-medium text-macaron-text mb-1.5 ml-1">選擇日期</label>
-                        <input type="date" id="grace-date" required class="w-full px-4 py-2.5 rounded-2xl bg-[#FFF9FA] border-2 border-macaron-pink/60 focus:border-macaron-pinkDark focus:outline-none text-macaron-text transition-colors">
-                    </div>
-                    <div>
-                        <label for="grace-content" class="block text-sm font-medium text-macaron-text mb-1.5 ml-1">數算恩典內容</label>
-                        <textarea id="grace-content" rows="4" required placeholder="寫下今天讓你覺得幸福、感謝或受到祝福的事吧..." class="w-full px-4 py-3 rounded-2xl bg-[#FFF9FA] border-2 border-macaron-pink/60 focus:border-macaron-pinkDark focus:outline-none text-macaron-text placeholder:text-macaron-subtext/60 resize-none transition-colors"></textarea>
-                    </div>
-                    <div class="flex flex-wrap gap-3 pt-1">
-                        <button type="submit" id="submit-btn" class="flex-1 min-w-[140px] py-3 px-6 rounded-2xl bg-gradient-to-r from-macaron-pink to-macaron-peach hover:from-macaron-pinkDark hover:to-macaron-peachDark text-macaron-text font-bold shadow-sm hover:shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                            <i class="ph-bold ph-floppy-disk text-lg"></i>
-                            <span id="submit-btn-text">儲存恩典</span>
-                        </button>
-                        <button type="button" id="form-delete-btn" class="hidden py-3 px-5 rounded-2xl bg-[#FFE6EC] hover:bg-macaron-pink text-[#C95C76] font-bold transition-colors flex items-center justify-center gap-1.5">
-                            <i class="ph-bold ph-trash"></i>刪除
-                        </button>
-                        <button type="button" id="clear-btn" class="py-3 px-5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-macaron-subtext font-medium transition-colors flex items-center justify-center gap-1.5">
-                            <i class="ph-bold ph-eraser"></i>清除
-                        </button>
-                    </div>
-                </form>
-            </section>
-
-            <section class="lg:col-span-5 bg-white/85 backdrop-blur-md rounded-3xl p-6 sm:p-7 shadow-soft border border-white flex flex-col justify-between">
-                <div>
-                    <h2 class="text-lg font-bold flex items-center gap-2 text-macaron-text mb-3">
-                        <span class="w-8 h-8 rounded-full bg-macaron-mint flex items-center justify-center text-macaron-text">
-                            <i class="ph-bold ph-file-csv"></i>
-                        </span>
-                        匯入 / 匯出 CSV
-                    </h2>
-                    <p class="text-xs text-macaron-subtext leading-relaxed mb-4 bg-macaron-mint/25 p-3 rounded-2xl border border-macaron-mint/60">
-                        統一採用 <strong>UTF-8 CSV</strong> 檔案格式。<br>
-                        固定標題：<span class="font-semibold text-macaron-text">時間戳記, 數算恩典, Name, Date</span><br>
-                        系統將自動對應 <span class="font-semibold text-macaron-text">Date</span> 與 <span class="font-semibold text-macaron-text">數算恩典</span>，並自動略過已存在的日期。
-                    </p>
-                    <label for="csv-upload" class="group cursor-pointer flex flex-col items-center justify-center w-full h-32 rounded-2xl border-2 border-dashed border-macaron-blueDark/60 bg-macaron-blue/15 hover:bg-macaron-blue/30 transition-all mb-4">
-                        <i class="ph-duotone ph-cloud-arrow-up text-4xl text-macaron-blueDark group-hover:scale-110 transition-transform mb-1"></i>
-                        <span class="text-sm font-bold text-macaron-text">點擊選擇 CSV 檔案匯入</span>
-                        <span class="text-xs text-macaron-subtext mt-0.5">支援拖曳或點擊瀏覽（.csv）</span>
-                        <input id="csv-upload" type="file" accept=".csv,text/csv" class="hidden">
-                    </label>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <button type="button" id="download-sample-btn" class="py-2.5 px-3 rounded-2xl bg-macaron-lavender/70 hover:bg-macaron-lavender text-macaron-text text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm">
-                        <i class="ph-bold ph-download-simple text-base"></i>下載範例 CSV
-                    </button>
-                    <button type="button" id="export-data-btn" class="py-2.5 px-3 rounded-2xl bg-macaron-butter/80 hover:bg-macaron-butter text-macaron-text text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                <div class="flex items-center gap-2">
+                    <button type="button" id="export-data-btn" class="py-1.5 px-3.5 rounded-xl bg-macaron-butter/80 hover:bg-macaron-butter text-macaron-text text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5 shadow-sm">
                         <i class="ph-bold ph-export text-base"></i>匯出 CSV
                     </button>
+                    <button type="button" id="op-toggle-btn" class="w-8 h-8 rounded-full bg-white/80 hover:bg-macaron-pink/40 flex items-center justify-center text-macaron-text border border-black/5" aria-label="展開或收起記錄表單">
+                        <i class="ph-bold ph-caret-up chevron-icon"></i>
+                    </button>
                 </div>
-            </section>
-        </div>
+            </div>
+
+            <div id="op-panel-body" class="collapsible-content">
+                <div class="collapsible-inner">
+                    <div class="px-6 sm:px-7 pb-6 sm:pb-7 pt-2 border-t border-black/5">
+                        <form id="grace-form" class="space-y-4">
+                            <div>
+                                <label for="grace-date" class="block text-sm font-medium text-macaron-text mb-1.5 ml-1">Date</label>
+                                <input type="date" id="grace-date" required class="w-full px-4 py-2.5 rounded-2xl bg-[#FFF9FA] border-2 border-macaron-pink/60 focus:border-macaron-pinkDark focus:outline-none text-macaron-text transition-colors">
+                            </div>
+                            <div>
+                                <label for="grace-content" class="block text-sm font-medium text-macaron-text mb-1.5 ml-1">恩典滿滿</label>
+                                <textarea id="grace-content" rows="4" required placeholder="寫下今天讓你覺得幸福、感謝或受到祝福的事吧..." class="w-full px-4 py-3 rounded-2xl bg-[#FFF9FA] border-2 border-macaron-pink/60 focus:border-macaron-pinkDark focus:outline-none text-macaron-text placeholder:text-macaron-subtext/60 resize-none transition-colors"></textarea>
+                            </div>
+                            <div class="flex flex-wrap gap-3 pt-1">
+                                <button type="submit" id="submit-btn" class="flex-1 min-w-[140px] py-3 px-6 rounded-2xl bg-gradient-to-r from-macaron-pink to-macaron-peach hover:from-macaron-pinkDark hover:to-macaron-peachDark text-macaron-text font-bold shadow-sm hover:shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                                    <i class="ph-bold ph-floppy-disk text-lg"></i>
+                                    <span id="submit-btn-text">儲存恩典</span>
+                                </button>
+                                <button type="button" id="form-delete-btn" class="hidden py-3 px-5 rounded-2xl bg-[#FFE6EC] hover:bg-macaron-pink text-[#C95C76] font-bold transition-colors flex items-center justify-center gap-1.5">
+                                    <i class="ph-bold ph-trash"></i>刪除
+                                </button>
+                                <button type="button" id="clear-btn" class="py-3 px-5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-macaron-subtext font-medium transition-colors flex items-center justify-center gap-1.5">
+                                    <i class="ph-bold ph-eraser"></i>清除
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <!-- 篩選與統計工具列 -->
         <section class="flex flex-wrap items-center justify-between gap-4 mb-6 bg-white/75 backdrop-blur-sm px-5 py-3.5 rounded-2xl shadow-sm border border-white">
@@ -205,7 +220,7 @@
                 <i class="ph-duotone ph-plant text-5xl text-macaron-pinkDark"></i>
             </div>
             <h3 class="text-lg font-bold text-macaron-text mb-1">這個年份還沒有恩典紀錄喔</h3>
-            <p class="text-sm text-macaron-subtext max-w-xs">試著在上方表單記下今天的感恩小事，或是匯入您的 CSV 檔案吧！</p>
+            <p class="text-sm text-macaron-subtext max-w-xs">試著展開上方表單記下今天的感恩小事，或透過 GitHub 同步匯入資料吧！</p>
         </div>
     </div>
 
@@ -275,6 +290,7 @@
 
     <script>
         const STORAGE_KEY = 'grace_diary_records_v1';
+        const PANEL_STATE_KEY = 'grace_panel_states_v1';
         const CSV_HEADERS = ['時間戳記', '數算恩典', 'Name', 'Date'];
         const GH_CONFIG = {
             owner: 'exending',
@@ -302,6 +318,13 @@
         let currentViewDate = null;
 
         // DOM 參照
+        const ghPanelHeader = document.getElementById('gh-panel-header');
+        const ghPanelBody = document.getElementById('gh-panel-body');
+        const ghToggleBtn = document.getElementById('gh-toggle-btn');
+        const opPanelHeader = document.getElementById('op-panel-header');
+        const opPanelBody = document.getElementById('op-panel-body');
+        const opToggleBtn = document.getElementById('op-toggle-btn');
+
         const ghTokenInput = document.getElementById('gh-token');
         const ghBranchInput = document.getElementById('gh-branch');
         const ghAutoExportCheckbox = document.getElementById('gh-auto-export');
@@ -316,8 +339,6 @@
         const submitBtnText = document.getElementById('submit-btn-text');
         const formDeleteBtn = document.getElementById('form-delete-btn');
         const clearBtn = document.getElementById('clear-btn');
-        const csvUpload = document.getElementById('csv-upload');
-        const downloadSampleBtn = document.getElementById('download-sample-btn');
         const exportDataBtn = document.getElementById('export-data-btn');
         const yearFilter = document.getElementById('year-filter');
         const clearYearBtn = document.getElementById('clear-year-btn');
@@ -325,6 +346,7 @@
         const yearCountEl = document.getElementById('year-count');
         const graceGrid = document.getElementById('grace-grid');
         const emptyState = document.getElementById('empty-state');
+
         const editModal = document.getElementById('edit-modal');
         const editModalForm = document.getElementById('edit-modal-form');
         const editModalDateInput = document.getElementById('edit-modal-date');
@@ -332,11 +354,13 @@
         const editModalContent = document.getElementById('edit-modal-content');
         const closeEditModalBtn = document.getElementById('close-edit-modal');
         const cancelEditModalBtn = document.getElementById('cancel-edit-modal');
+
         const deleteModal = document.getElementById('delete-modal');
         const deleteModalTitle = document.getElementById('delete-modal-title');
         const deleteModalDesc = document.getElementById('delete-modal-desc');
         const cancelDeleteModalBtn = document.getElementById('cancel-delete-modal');
         const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+
         const viewModal = document.getElementById('view-modal');
         const viewModalCard = document.getElementById('view-modal-card');
         const viewModalBadge = document.getElementById('view-modal-badge');
@@ -348,6 +372,63 @@
         const viewModalDeleteBtn = document.getElementById('view-modal-delete-btn');
         const toastContainer = document.getElementById('toast-container');
 
+        // ==========================================
+        // 區塊收起 / 展開狀態管理
+        // ==========================================
+        function getPanelStates() {
+            try {
+                const raw = localStorage.getItem(PANEL_STATE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (_) {}
+            return { ghExpanded: false, opExpanded: true };
+        }
+        function savePanelStates(states) {
+            try { localStorage.setItem(PANEL_STATE_KEY, JSON.stringify(states)); } catch (_) {}
+        }
+        function applyPanelState(bodyEl, headerEl, toggleBtnEl, isExpanded) {
+            bodyEl.classList.toggle('is-collapsed', !isExpanded);
+            toggleBtnEl.classList.toggle('is-collapsed-btn', !isExpanded);
+            headerEl.setAttribute('aria-expanded', String(isExpanded));
+        }
+        function setupCollapsiblePanels() {
+            const states = getPanelStates();
+            applyPanelState(ghPanelBody, ghPanelHeader, ghToggleBtn, !!states.ghExpanded);
+            applyPanelState(opPanelBody, opPanelHeader, opToggleBtn, states.opExpanded !== false);
+
+            const toggleGh = () => {
+                const cur = getPanelStates();
+                cur.ghExpanded = !cur.ghExpanded;
+                savePanelStates(cur);
+                applyPanelState(ghPanelBody, ghPanelHeader, ghToggleBtn, cur.ghExpanded);
+            };
+            const toggleOp = () => {
+                const cur = getPanelStates();
+                cur.opExpanded = cur.opExpanded === false;
+                savePanelStates(cur);
+                applyPanelState(opPanelBody, opPanelHeader, opToggleBtn, cur.opExpanded);
+            };
+
+            ghPanelHeader.addEventListener('click', (e) => {
+                if (e.target.closest('#gh-import-btn') || e.target.closest('#gh-export-btn')) return;
+                toggleGh();
+            });
+            opPanelHeader.addEventListener('click', (e) => {
+                if (e.target.closest('#export-data-btn')) return;
+                toggleOp();
+            });
+            [ghPanelHeader, opPanelHeader].forEach((header, idx) => {
+                header.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        idx === 0 ? toggleGh() : toggleOp();
+                    }
+                });
+            });
+        }
+
+        // ==========================================
+        // 工具函式
+        // ==========================================
         function getTodayString() {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -366,7 +447,6 @@
             if (raw === null || raw === undefined || raw === '') return null;
             const s = String(raw).trim();
             if (!s) return null;
-            // 相容 Excel 序號格式
             if (/^\d{4,6}(\.\d+)?$/.test(s)) {
                 const num = Number(s);
                 if (isFinite(num)) {
@@ -410,43 +490,20 @@
         function parseCsvRows(csvText) {
             const cleanText = String(csvText ?? '').replace(/^\uFEFF/, '');
             const rows = [];
-            let currentRow = [];
-            let currentField = '';
-            let inQuotes = false;
+            let currentRow = [], currentField = '', inQuotes = false;
 
             for (let i = 0; i < cleanText.length; i++) {
-                const ch = cleanText[i];
-                const next = cleanText[i + 1];
-
+                const ch = cleanText[i], next = cleanText[i + 1];
                 if (inQuotes) {
-                    if (ch === '"' && next === '"') {
-                        currentField += '"';
-                        i++;
-                    } else if (ch === '"') {
-                        inQuotes = false;
-                    } else {
-                        currentField += ch;
-                    }
+                    if (ch === '"' && next === '"') { currentField += '"'; i++; }
+                    else if (ch === '"') inQuotes = false;
+                    else currentField += ch;
                 } else {
-                    if (ch === '"') {
-                        inQuotes = true;
-                    } else if (ch === ',') {
-                        currentRow.push(currentField);
-                        currentField = '';
-                    } else if (ch === '\r' && next === '\n') {
-                        currentRow.push(currentField);
-                        rows.push(currentRow);
-                        currentRow = [];
-                        currentField = '';
-                        i++;
-                    } else if (ch === '\n' || ch === '\r') {
-                        currentRow.push(currentField);
-                        rows.push(currentRow);
-                        currentRow = [];
-                        currentField = '';
-                    } else {
-                        currentField += ch;
-                    }
+                    if (ch === '"') inQuotes = true;
+                    else if (ch === ',') { currentRow.push(currentField); currentField = ''; }
+                    else if (ch === '\r' && next === '\n') { currentRow.push(currentField); rows.push(currentRow); currentRow = []; currentField = ''; i++; }
+                    else if (ch === '\n' || ch === '\r') { currentRow.push(currentField); rows.push(currentRow); currentRow = []; currentField = ''; }
+                    else currentField += ch;
                 }
             }
             if (currentField.length > 0 || currentRow.length > 0) {
@@ -458,10 +515,7 @@
 
         function escapeCsvField(value) {
             const s = String(value ?? '');
-            if (/[",\r\n]/.test(s)) {
-                return `"${s.replace(/"/g, '""')}"`;
-            }
-            return s;
+            return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
         }
 
         function buildCsvString(sourceRecords = records) {
@@ -489,12 +543,9 @@
         }
 
         function base64ToUtf8(b64) {
-            const clean = String(b64 || '').replace(/\s+/g, '');
-            const binary = atob(clean);
+            const binary = atob(String(b64 || '').replace(/\s+/g, ''));
             const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i++) {
-                bytes[i] = binary.charCodeAt(i);
-            }
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
             return new TextDecoder('utf-8').decode(bytes);
         }
 
@@ -503,7 +554,6 @@
             if (!matrix || matrix.length < 2) {
                 return { addedCount: 0, skippedCount: 0, invalidCount: 0, sourceLabel };
             }
-
             const headerKeys = matrix[0].map(h => String(h).replace(/^\uFEFF/, '').trim().toLowerCase());
             const existingDates = new Set(records.map(r => r.date));
             let addedCount = 0, skippedCount = 0, invalidCount = 0;
@@ -511,9 +561,7 @@
             for (let i = 1; i < matrix.length; i++) {
                 const cells = matrix[i];
                 const row = {};
-                headerKeys.forEach((key, idx) => {
-                    row[key] = cells[idx] ?? '';
-                });
+                headerKeys.forEach((key, idx) => { row[key] = cells[idx] ?? ''; });
 
                 const normalizedDate = parseCsvDate(row['date']);
                 const rawContent = String(row['數算恩典'] ?? row['content'] ?? row['grace'] ?? '').trim();
@@ -571,7 +619,6 @@
             const branch = (ghBranchInput.value || 'main').trim();
             const token = ghTokenInput.value.trim();
             const errors = [];
-
             const candidateUrls = [
                 `${GH_CONFIG.pageUrl}?t=${Date.now()}`,
                 `https://raw.githubusercontent.com/${GH_CONFIG.owner}/${GH_CONFIG.repo}/${encodeURIComponent(branch)}/${GH_CONFIG.path}?t=${Date.now()}`
@@ -580,10 +627,7 @@
             for (const url of candidateUrls) {
                 try {
                     const res = await fetch(url, { cache: 'no-store' });
-                    if (!res.ok) {
-                        errors.push(`HTTP ${res.status}`);
-                        continue;
-                    }
+                    if (!res.ok) { errors.push(`HTTP ${res.status}`); continue; }
                     const text = await res.text();
                     const { addedCount, skippedCount, invalidCount } = mergeCsvText(text, 'GitHub cont.csv');
                     ghStatusEl.textContent = `已從 GitHub 匯入 cont.csv：新增 ${addedCount} 筆、略過重複 ${skippedCount} 筆、無效 ${invalidCount} 筆。`;
@@ -595,22 +639,17 @@
                 }
             }
 
-            // 備援：透過 GitHub Contents API 讀取
             if (token) {
                 try {
                     const apiUrl = `https://api.github.com/repos/${GH_CONFIG.owner}/${GH_CONFIG.repo}/contents/${GH_CONFIG.path}?ref=${encodeURIComponent(branch)}`;
                     const res = await fetch(apiUrl, {
-                        headers: {
-                            'Accept': 'application/vnd.github+json',
-                            'Authorization': `Bearer ${token}`
-                        }
+                        headers: { 'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${token}` }
                     });
                     if (res.ok) {
                         const json = await res.json();
                         if (json.sha) cachedRemoteSha = json.sha;
                         if (json.content) {
-                            const text = base64ToUtf8(json.content);
-                            const { addedCount, skippedCount, invalidCount } = mergeCsvText(text, 'GitHub API cont.csv');
+                            const { addedCount, skippedCount, invalidCount } = mergeCsvText(base64ToUtf8(json.content), 'GitHub API cont.csv');
                             ghStatusEl.textContent = `已透過 GitHub API 匯入 cont.csv：新增 ${addedCount} 筆、略過重複 ${skippedCount} 筆、無效 ${invalidCount} 筆。`;
                             if (addedCount > 0) showToast(`已從 GitHub API 匯入 ${addedCount} 筆新日期紀錄`, 'success');
                             return true;
@@ -635,12 +674,10 @@
             const branch = (ghBranchInput.value || 'main').trim();
             if (!token) {
                 ghStatusEl.textContent = '未設定 GitHub PAT，略過自動匯出至 cont.csv（本機備份已更新）。';
-                if (!useKeepalive) showToast('請先輸入 GitHub Token 才能匯出至 cont.csv', 'warning');
+                if (!useKeepalive) showToast('請先展開設定並輸入 GitHub Token 才能匯出至 cont.csv', 'warning');
                 return false;
             }
-            if (!cachedRemoteSha) {
-                cachedRemoteSha = await fetchRemoteSha(branch, token);
-            }
+            if (!cachedRemoteSha) cachedRemoteSha = await fetchRemoteSha(branch, token);
 
             const apiUrl = `https://api.github.com/repos/${GH_CONFIG.owner}/${GH_CONFIG.repo}/contents/${GH_CONFIG.path}`;
             const body = {
@@ -679,8 +716,7 @@
         // ==========================================
         // 本機儲存（localStorage + IndexedDB）
         // ==========================================
-        const IDB_NAME = 'GraceDiaryDB';
-        const IDB_STORE = 'recordsStore';
+        const IDB_NAME = 'GraceDiaryDB', IDB_STORE = 'recordsStore';
         function openIDB() {
             return new Promise((resolve, reject) => {
                 if (!window.indexedDB) return reject(new Error('No IDB'));
@@ -794,6 +830,7 @@
             }).join('');
         }
 
+        // 事件綁定
         ghImportBtn.addEventListener('click', () => importFromGitHubCsv(false));
         ghExportBtn.addEventListener('click', () => exportToGitHubCsv(false));
         [ghTokenInput, ghBranchInput, ghAutoExportCheckbox].forEach(el => el.addEventListener('change', saveGitHubConfig));
@@ -926,35 +963,13 @@
             closeDeleteModal();
         });
 
-        // 本機 CSV 匯入
-        csvUpload.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (evt) {
-                try {
-                    const { addedCount, skippedCount, invalidCount } = mergeCsvText(evt.target.result, file.name);
-                    showToast(`成功匯入 ${addedCount} 筆、略過重複 ${skippedCount} 筆、無效 ${invalidCount} 筆`, addedCount > 0 ? 'success' : 'info');
-                } catch (_) {
-                    showToast('讀取檔案失敗，請確認是否為有效的 UTF-8 CSV 檔案', 'error');
-                } finally {
-                    csvUpload.value = '';
-                }
-            };
-            reader.readAsText(file, 'utf-8');
-        });
-
-        // 下載範例 CSV
-        downloadSampleBtn.addEventListener('click', () => {
-            const sampleRows = [
-                { timestamp: '2027/01/01 09:00:00', content: '新年第一天陽光很溫暖！', name: '小恩', date: '2027-01-01' }
-            ];
-            const blob = new Blob([buildCsvString(sampleRows)], { type: 'text/csv;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = '恩典數來寶_範例.csv';
-            a.click();
-            URL.revokeObjectURL(a.href);
+        // 按下 Esc 鍵快速關閉彈窗
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!viewModal.classList.contains('hidden')) closeViewModal();
+                else if (!editModal.classList.contains('hidden')) closeEditModal();
+                else if (!deleteModal.classList.contains('hidden')) closeDeleteModal();
+            }
         });
 
         // 匯出目前資料 CSV
@@ -976,6 +991,7 @@
         });
 
         window.addEventListener('DOMContentLoaded', async () => {
+            setupCollapsiblePanels();
             loadGitHubConfig();
             await loadRecords();
             const today = getTodayString();
@@ -990,4 +1006,3 @@
     </script>
 </body>
 </html>
-
