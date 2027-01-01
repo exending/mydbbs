@@ -8,7 +8,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <script>
@@ -112,7 +111,7 @@
             </p>
         </section>
 
-        <!-- 上方操作區：記錄表單 + CSV/Excel 匯入與 CSV 匯出 -->
+        <!-- 上方操作區：記錄表單 + CSV 匯入/匯出 -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
             <section class="lg:col-span-7 bg-white/85 backdrop-blur-md rounded-3xl p-6 sm:p-7 shadow-soft border border-white">
                 <div class="flex items-center justify-between mb-4">
@@ -160,15 +159,15 @@
                         匯入 / 匯出 CSV
                     </h2>
                     <p class="text-xs text-macaron-subtext leading-relaxed mb-4 bg-macaron-mint/25 p-3 rounded-2xl border border-macaron-mint/60">
-                        匯入支援 <strong>.csv / .xlsx / .xls</strong> 檔案；匯出固定為 <strong>.csv</strong>（UTF-8 BOM 編碼）。<br>
-                        固定標題：<span class="font-semibold text-macaron-text">時間戳記 / 數算恩典 / Name / Date</span><br>
+                        統一採用 <strong>UTF-8 CSV</strong> 檔案格式。<br>
+                        固定標題：<span class="font-semibold text-macaron-text">時間戳記, 數算恩典, Name, Date</span><br>
                         系統將自動對應 <span class="font-semibold text-macaron-text">Date</span> 與 <span class="font-semibold text-macaron-text">數算恩典</span>，並自動略過已存在的日期。
                     </p>
-                    <label for="excel-upload" class="group cursor-pointer flex flex-col items-center justify-center w-full h-32 rounded-2xl border-2 border-dashed border-macaron-blueDark/60 bg-macaron-blue/15 hover:bg-macaron-blue/30 transition-all mb-4">
+                    <label for="csv-upload" class="group cursor-pointer flex flex-col items-center justify-center w-full h-32 rounded-2xl border-2 border-dashed border-macaron-blueDark/60 bg-macaron-blue/15 hover:bg-macaron-blue/30 transition-all mb-4">
                         <i class="ph-duotone ph-cloud-arrow-up text-4xl text-macaron-blueDark group-hover:scale-110 transition-transform mb-1"></i>
-                        <span class="text-sm font-bold text-macaron-text">點擊選擇 CSV / Excel 檔案匯入</span>
-                        <span class="text-xs text-macaron-subtext mt-0.5">支援拖曳或點擊瀏覽</span>
-                        <input id="excel-upload" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+                        <span class="text-sm font-bold text-macaron-text">點擊選擇 CSV 檔案匯入</span>
+                        <span class="text-xs text-macaron-subtext mt-0.5">支援拖曳或點擊瀏覽（.csv）</span>
+                        <input id="csv-upload" type="file" accept=".csv,text/csv" class="hidden">
                     </label>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
@@ -176,7 +175,7 @@
                         <i class="ph-bold ph-download-simple text-base"></i>下載範例 CSV
                     </button>
                     <button type="button" id="export-data-btn" class="py-2.5 px-3 rounded-2xl bg-macaron-butter/80 hover:bg-macaron-butter text-macaron-text text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm">
-                        <i class="ph-bold ph-export text-base"></i>匯出 CSV 資料
+                        <i class="ph-bold ph-export text-base"></i>匯出 CSV
                     </button>
                 </div>
             </section>
@@ -206,11 +205,11 @@
                 <i class="ph-duotone ph-plant text-5xl text-macaron-pinkDark"></i>
             </div>
             <h3 class="text-lg font-bold text-macaron-text mb-1">這個年份還沒有恩典紀錄喔</h3>
-            <p class="text-sm text-macaron-subtext max-w-xs">試著在上方表單記下今天的感恩小事，或是匯入您的 CSV / Excel 檔案吧！</p>
+            <p class="text-sm text-macaron-subtext max-w-xs">試著在上方表單記下今天的感恩小事，或是匯入您的 CSV 檔案吧！</p>
         </div>
     </div>
 
-    <!-- 編輯 / 刪除 / 放大瀏覽 Modal -->
+    <!-- 編輯 Modal -->
     <div id="edit-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#5A4E59]/30 backdrop-blur-sm p-4">
         <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border-2 border-macaron-lavender animate-float-in">
             <div class="flex items-center justify-between mb-4">
@@ -237,6 +236,7 @@
         </div>
     </div>
 
+    <!-- 刪除確認 Modal -->
     <div id="delete-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#5A4E59]/30 backdrop-blur-sm p-4">
         <div class="bg-white rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl border-2 border-macaron-pink animate-float-in">
             <div class="w-16 h-16 rounded-full bg-macaron-pink/40 flex items-center justify-center mx-auto mb-4"><i class="ph-duotone ph-trash text-3xl text-macaron-pinkDark"></i></div>
@@ -249,6 +249,7 @@
         </div>
     </div>
 
+    <!-- 放大瀏覽 Modal -->
     <div id="view-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#5A4E59]/35 backdrop-blur-sm p-4">
         <div id="view-modal-card" class="bg-white rounded-3xl w-full max-w-lg p-7 sm:p-8 shadow-2xl border-2 border-macaron-pink animate-float-in relative">
             <button id="close-view-modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/80 hover:bg-gray-100 flex items-center justify-center text-macaron-subtext shadow-sm"><i class="ph-bold ph-x text-lg"></i></button>
@@ -274,6 +275,7 @@
 
     <script>
         const STORAGE_KEY = 'grace_diary_records_v1';
+        const CSV_HEADERS = ['時間戳記', '數算恩典', 'Name', 'Date'];
         const GH_CONFIG = {
             owner: 'exending',
             repo: 'mydbbs',
@@ -283,7 +285,6 @@
             branchKey: 'grace_gh_branch_v1',
             autoExportKey: 'grace_gh_auto_export_v1'
         };
-        const CSV_HEADERS = ['時間戳記', '數算恩典', 'Name', 'Date'];
 
         const MACARON_THEMES = [
             { bg: 'bg-[#FFF5F7]', border: 'border-macaron-pink/70', badge: 'bg-macaron-pink/60', accent: 'text-macaron-pinkDark' },
@@ -300,6 +301,7 @@
         let pendingDeleteYear = null;
         let currentViewDate = null;
 
+        // DOM 參照
         const ghTokenInput = document.getElementById('gh-token');
         const ghBranchInput = document.getElementById('gh-branch');
         const ghAutoExportCheckbox = document.getElementById('gh-auto-export');
@@ -314,7 +316,7 @@
         const submitBtnText = document.getElementById('submit-btn-text');
         const formDeleteBtn = document.getElementById('form-delete-btn');
         const clearBtn = document.getElementById('clear-btn');
-        const excelUpload = document.getElementById('excel-upload');
+        const csvUpload = document.getElementById('csv-upload');
         const downloadSampleBtn = document.getElementById('download-sample-btn');
         const exportDataBtn = document.getElementById('export-data-btn');
         const yearFilter = document.getElementById('year-filter');
@@ -360,15 +362,20 @@
         function escapeHtml(str) {
             return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
-        function parseExcelDate(raw) {
+        function parseCsvDate(raw) {
             if (raw === null || raw === undefined || raw === '') return null;
-            if (typeof raw === 'number' && isFinite(raw)) {
-                const d = new Date(Math.floor(raw - 25569) * 86400 * 1000);
-                if (isNaN(d.getTime())) return null;
-                return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-            }
             const s = String(raw).trim();
             if (!s) return null;
+            // 相容 Excel 序號格式
+            if (/^\d{4,6}(\.\d+)?$/.test(s)) {
+                const num = Number(s);
+                if (isFinite(num)) {
+                    const d = new Date(Math.floor(num - 25569) * 86400 * 1000);
+                    if (!isNaN(d.getTime())) {
+                        return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+                    }
+                }
+            }
             let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
             if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
             m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
@@ -398,30 +405,77 @@
         }
 
         // ==========================================
-        // CSV 轉換與 UTF-8 Base64 編碼
+        // 純文字 CSV 解析與產生（UTF-8 with BOM）
         // ==========================================
-        function escapeCsvCell(value) {
-            const str = String(value ?? '');
-            if (/[",\r\n]/.test(str)) {
-                return `"${str.replace(/"/g, '""')}"`;
+        function parseCsvRows(csvText) {
+            const cleanText = String(csvText ?? '').replace(/^\uFEFF/, '');
+            const rows = [];
+            let currentRow = [];
+            let currentField = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < cleanText.length; i++) {
+                const ch = cleanText[i];
+                const next = cleanText[i + 1];
+
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') {
+                        currentField += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        currentField += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        currentRow.push(currentField);
+                        currentField = '';
+                    } else if (ch === '\r' && next === '\n') {
+                        currentRow.push(currentField);
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentField = '';
+                        i++;
+                    } else if (ch === '\n' || ch === '\r') {
+                        currentRow.push(currentField);
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentField = '';
+                    } else {
+                        currentField += ch;
+                    }
+                }
             }
-            return str;
+            if (currentField.length > 0 || currentRow.length > 0) {
+                currentRow.push(currentField);
+                rows.push(currentRow);
+            }
+            return rows.filter(r => r.some(cell => String(cell).trim() !== ''));
         }
 
-        function buildCsvContent(rows = null) {
-            const sourceRows = rows || [...records]
-                .sort((a, b) => b.date.localeCompare(a.date))
-                .map(r => ({
-                    '時間戳記': r.timestamp || '',
-                    '數算恩典': r.content,
-                    'Name': r.name || '',
-                    'Date': r.date
-                }));
-            const headerLine = CSV_HEADERS.map(escapeCsvCell).join(',');
-            const dataLines = sourceRows.map(row =>
-                CSV_HEADERS.map(h => escapeCsvCell(row[h])).join(',')
-            );
-            return '\uFEFF' + [headerLine, ...dataLines].join('\r\n');
+        function escapeCsvField(value) {
+            const s = String(value ?? '');
+            if (/[",\r\n]/.test(s)) {
+                return `"${s.replace(/"/g, '""')}"`;
+            }
+            return s;
+        }
+
+        function buildCsvString(sourceRecords = records) {
+            const sorted = [...sourceRecords].sort((a, b) => b.date.localeCompare(a.date));
+            const lines = [CSV_HEADERS.map(escapeCsvField).join(',')];
+            sorted.forEach(r => {
+                lines.push([
+                    escapeCsvField(r.timestamp || ''),
+                    escapeCsvField(r.content || ''),
+                    escapeCsvField(r.name || ''),
+                    escapeCsvField(r.date || '')
+                ].join(','));
+            });
+            return '\uFEFF' + lines.join('\r\n');
         }
 
         function utf8ToBase64(str) {
@@ -434,40 +488,40 @@
             return btoa(binary);
         }
 
-        function downloadCsvFile(filename, csvContent) {
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        function base64ToUtf8(b64) {
+            const clean = String(b64 || '').replace(/\s+/g, '');
+            const binary = atob(clean);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder('utf-8').decode(bytes);
         }
 
-        // ==========================================
-        // Excel / CSV 解析與合併（不覆蓋已有日期）
-        // ==========================================
-        function mergeExcelArrayBuffer(arrayBuffer, sourceLabel = 'CSV / Excel') {
-            const data = new Uint8Array(arrayBuffer);
-            const workbook = XLSX.read(data, { type: 'array', cellDates: false });
-            const firstSheetName = workbook.SheetNames[0];
-            const worksheet = workbook.Sheets[firstSheetName];
-            const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-            if (!rows || rows.length === 0) return { addedCount: 0, skippedCount: 0, invalidCount: 0 };
+        function mergeCsvText(csvText, sourceLabel = 'CSV') {
+            const matrix = parseCsvRows(csvText);
+            if (!matrix || matrix.length < 2) {
+                return { addedCount: 0, skippedCount: 0, invalidCount: 0, sourceLabel };
+            }
 
+            const headerKeys = matrix[0].map(h => String(h).replace(/^\uFEFF/, '').trim().toLowerCase());
             const existingDates = new Set(records.map(r => r.date));
             let addedCount = 0, skippedCount = 0, invalidCount = 0;
 
-            rows.forEach(row => {
-                const normalizedDate = parseExcelDate(row['Date']);
-                const rawContent = String(row['數算恩典'] ?? '').trim();
-                const rawTimestamp = String(row['時間戳記'] ?? '').trim();
-                const rawName = String(row['Name'] ?? '').trim();
+            for (let i = 1; i < matrix.length; i++) {
+                const cells = matrix[i];
+                const row = {};
+                headerKeys.forEach((key, idx) => {
+                    row[key] = cells[idx] ?? '';
+                });
 
-                if (!normalizedDate || !rawContent) { invalidCount++; return; }
-                if (existingDates.has(normalizedDate)) { skippedCount++; return; }
+                const normalizedDate = parseCsvDate(row['date']);
+                const rawContent = String(row['數算恩典'] ?? row['content'] ?? row['grace'] ?? '').trim();
+                const rawTimestamp = String(row['時間戳記'] ?? row['timestamp'] ?? '').trim();
+                const rawName = String(row['name'] ?? '').trim();
+
+                if (!normalizedDate || !rawContent) { invalidCount++; continue; }
+                if (existingDates.has(normalizedDate)) { skippedCount++; continue; }
 
                 records.push({
                     date: normalizedDate,
@@ -477,7 +531,7 @@
                 });
                 existingDates.add(normalizedDate);
                 addedCount++;
-            });
+            }
 
             if (addedCount > 0) {
                 saveRecords();
@@ -489,7 +543,7 @@
         }
 
         // ==========================================
-        // GitHub cont.csv 匯入 / 匯出（標準 CSV）
+        // GitHub cont.csv 匯入 / 匯出
         // ==========================================
         function loadGitHubConfig() {
             ghTokenInput.value = localStorage.getItem(GH_CONFIG.tokenKey) || '';
@@ -515,6 +569,9 @@
 
         async function importFromGitHubCsv(silentIfMissing = false) {
             const branch = (ghBranchInput.value || 'main').trim();
+            const token = ghTokenInput.value.trim();
+            const errors = [];
+
             const candidateUrls = [
                 `${GH_CONFIG.pageUrl}?t=${Date.now()}`,
                 `https://raw.githubusercontent.com/${GH_CONFIG.owner}/${GH_CONFIG.repo}/${encodeURIComponent(branch)}/${GH_CONFIG.path}?t=${Date.now()}`
@@ -523,17 +580,52 @@
             for (const url of candidateUrls) {
                 try {
                     const res = await fetch(url, { cache: 'no-store' });
-                    if (!res.ok) continue;
-                    const buf = await res.arrayBuffer();
-                    const { addedCount, skippedCount } = mergeExcelArrayBuffer(buf, 'GitHub cont.csv');
-                    ghStatusEl.textContent = `已從 GitHub 匯入 cont.csv：新增 ${addedCount} 筆、略過已存在日期 ${skippedCount} 筆。`;
+                    if (!res.ok) {
+                        errors.push(`HTTP ${res.status}`);
+                        continue;
+                    }
+                    const text = await res.text();
+                    const { addedCount, skippedCount, invalidCount } = mergeCsvText(text, 'GitHub cont.csv');
+                    ghStatusEl.textContent = `已從 GitHub 匯入 cont.csv：新增 ${addedCount} 筆、略過重複 ${skippedCount} 筆、無效 ${invalidCount} 筆。`;
                     if (addedCount > 0) showToast(`已從 GitHub 匯入 ${addedCount} 筆新日期紀錄（略過 ${skippedCount} 筆）`, 'success');
+                    else if (!silentIfMissing) showToast(`已讀取 cont.csv（新增 ${addedCount}、略過 ${skippedCount}、無效 ${invalidCount}）`, 'info');
                     return true;
-                } catch (_) {}
+                } catch (err) {
+                    errors.push(err?.message || '網路/CORS 錯誤');
+                }
             }
 
-            ghStatusEl.textContent = '尚未讀取到遠端 cont.csv（可能尚無檔案或受 CORS 限制），已保留本機紀錄。';
-            if (!silentIfMissing) showToast('無法讀取 GitHub cont.csv', 'warning');
+            // 備援：透過 GitHub Contents API 讀取
+            if (token) {
+                try {
+                    const apiUrl = `https://api.github.com/repos/${GH_CONFIG.owner}/${GH_CONFIG.repo}/contents/${GH_CONFIG.path}?ref=${encodeURIComponent(branch)}`;
+                    const res = await fetch(apiUrl, {
+                        headers: {
+                            'Accept': 'application/vnd.github+json',
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json.sha) cachedRemoteSha = json.sha;
+                        if (json.content) {
+                            const text = base64ToUtf8(json.content);
+                            const { addedCount, skippedCount, invalidCount } = mergeCsvText(text, 'GitHub API cont.csv');
+                            ghStatusEl.textContent = `已透過 GitHub API 匯入 cont.csv：新增 ${addedCount} 筆、略過重複 ${skippedCount} 筆、無效 ${invalidCount} 筆。`;
+                            if (addedCount > 0) showToast(`已從 GitHub API 匯入 ${addedCount} 筆新日期紀錄`, 'success');
+                            return true;
+                        }
+                    } else {
+                        errors.push(`API HTTP ${res.status}`);
+                    }
+                } catch (err) {
+                    errors.push(`API ${err?.message || '錯誤'}`);
+                }
+            }
+
+            const detail = errors.length ? `（${errors.join(' / ')}）` : '';
+            ghStatusEl.textContent = `尚未讀取到遠端 cont.csv ${detail}，已保留本機紀錄。`;
+            if (!silentIfMissing) showToast(`無法讀取 GitHub cont.csv ${detail}`, 'warning');
             return false;
         }
 
@@ -550,11 +642,10 @@
                 cachedRemoteSha = await fetchRemoteSha(branch, token);
             }
 
-            const csvBase64 = utf8ToBase64(buildCsvContent());
             const apiUrl = `https://api.github.com/repos/${GH_CONFIG.owner}/${GH_CONFIG.repo}/contents/${GH_CONFIG.path}`;
             const body = {
                 message: `chore: sync cont.csv (${getTodayString()})`,
-                content: csvBase64,
+                content: utf8ToBase64(buildCsvString(records)),
                 branch,
                 ...(cachedRemoteSha ? { sha: cachedRemoteSha } : {})
             };
@@ -835,35 +926,46 @@
             closeDeleteModal();
         });
 
-        excelUpload.addEventListener('change', (e) => {
+        // 本機 CSV 匯入
+        csvUpload.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function (evt) {
                 try {
-                    const { addedCount, skippedCount, invalidCount } = mergeExcelArrayBuffer(evt.target.result, file.name);
+                    const { addedCount, skippedCount, invalidCount } = mergeCsvText(evt.target.result, file.name);
                     showToast(`成功匯入 ${addedCount} 筆、略過重複 ${skippedCount} 筆、無效 ${invalidCount} 筆`, addedCount > 0 ? 'success' : 'info');
                 } catch (_) {
-                    showToast('讀取檔案失敗，請確認是否為有效的 CSV / Excel 檔案', 'error');
+                    showToast('讀取檔案失敗，請確認是否為有效的 UTF-8 CSV 檔案', 'error');
                 } finally {
-                    excelUpload.value = '';
+                    csvUpload.value = '';
                 }
             };
-            reader.readAsArrayBuffer(file);
+            reader.readAsText(file, 'utf-8');
         });
 
+        // 下載範例 CSV
         downloadSampleBtn.addEventListener('click', () => {
-            const sampleData = [
-                { '時間戳記': '2027/01/01 09:00:00', '數算恩典': '新年第一天陽光很溫暖！', 'Name': '小恩', 'Date': '2027/01/01' }
+            const sampleRows = [
+                { timestamp: '2027/01/01 09:00:00', content: '新年第一天陽光很溫暖！', name: '小恩', date: '2027-01-01' }
             ];
-            downloadCsvFile('恩典數來寶_範例.csv', buildCsvContent(sampleData));
-            showToast('已下載範例 CSV 檔案！', 'info');
+            const blob = new Blob([buildCsvString(sampleRows)], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = '恩典數來寶_範例.csv';
+            a.click();
+            URL.revokeObjectURL(a.href);
         });
 
+        // 匯出目前資料 CSV
         exportDataBtn.addEventListener('click', () => {
             if (records.length === 0) return showToast('目前還沒有任何恩典紀錄可以匯出喔', 'warning');
-            downloadCsvFile(`恩典數來寶_匯出_${getTodayString()}.csv`, buildCsvContent());
-            showToast('已成功匯出 CSV 資料！', 'success');
+            const blob = new Blob([buildCsvString(records)], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `cont_${getTodayString()}.csv`;
+            a.click();
+            URL.revokeObjectURL(a.href);
         });
 
         window.addEventListener('beforeunload', () => {
@@ -888,3 +990,4 @@
     </script>
 </body>
 </html>
+```[cite: 1]
