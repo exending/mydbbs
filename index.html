@@ -1,17 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>恩典數來寶 ✨ 每日感恩日記</title>
-    <!-- 引入 Google Fonts: Noto Sans TC -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Phosphor Icons 可愛圖示 -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <script>
@@ -55,55 +52,28 @@
             color: #5A4E59;
             min-height: 100vh;
         }
-        /* 自訂捲軸樣式 */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.5);
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #FFD1DC;
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #FF9EB5;
-        }
-        /* 卡片進入動畫 */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.5); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #FFD1DC; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF9EB5; }
         @keyframes floatIn {
-            from {
-                opacity: 0;
-                transform: translateY(14px) scale(0.98);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            from { opacity: 0; transform: translateY(14px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
-        .animate-float-in {
-            animation: floatIn 0.35s ease-out forwards;
-        }
-        /* Toast 動畫 */
+        .animate-float-in { animation: floatIn 0.35s ease-out forwards; }
         @keyframes slideDown {
             from { opacity: 0; transform: translate(-50%, -20px); }
             to { opacity: 1; transform: translate(-50%, 0); }
         }
-        .animate-slide-down {
-            animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+        .animate-slide-down { animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     </style>
 </head>
 <body class="antialiased pb-16">
 
-    <!-- 柔和的 Toast 通知容器 -->
     <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[90%] max-w-md pointer-events-none"></div>
 
-    <!-- 主容器 -->
     <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10">
 
-        <!-- 標題區塊 -->
         <header class="text-center mb-8 sm:mb-10">
             <div class="inline-flex items-center justify-center gap-2 bg-white/80 backdrop-blur-sm px-6 py-2.5 rounded-full shadow-soft border border-white mb-4">
                 <i class="ph-fill ph-sparkle text-macaron-pinkDark text-2xl"></i>
@@ -113,10 +83,37 @@
             <p class="text-macaron-subtext text-sm sm:text-base">每天記錄一件值得感恩的小事，把溫暖與祝福通通收藏起來 ✨</p>
         </header>
 
-        <!-- 上方操作區：記錄表單 + CSV 匯入/匯出 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
+        <!-- GitHub 同步設定列 -->
+        <section class="bg-white/85 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-soft border border-white mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <h2 class="text-base font-bold flex items-center gap-2 text-macaron-text">
+                    <i class="ph-bold ph-github-logo text-xl"></i>
+                    GitHub 同步設定（cont.csv）
+                </h2>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="gh-import-btn" class="px-3 py-1.5 rounded-xl bg-macaron-blue/60 hover:bg-macaron-blue text-xs font-bold text-macaron-text">
+                        立即匯入 cont.csv
+                    </button>
+                    <button type="button" id="gh-export-btn" class="px-3 py-1.5 rounded-xl bg-macaron-mint/70 hover:bg-macaron-mint text-xs font-bold text-macaron-text">
+                        立即匯出至 cont.csv
+                    </button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <input id="gh-token" type="password" placeholder="GitHub PAT（寫入 cont.csv 用，存於本機）" class="px-3 py-2 rounded-xl bg-white border border-macaron-lavender focus:outline-none">
+                <input id="gh-branch" type="text" value="main" placeholder="分支（預設 main）" class="px-3 py-2 rounded-xl bg-white border border-macaron-lavender focus:outline-none">
+                <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-macaron-butter/30 cursor-pointer font-medium">
+                    <input id="gh-auto-export" type="checkbox" checked class="rounded">
+                    關閉網頁時嘗試匯出至 GitHub
+                </label>
+            </div>
+            <p id="gh-status" class="text-[11px] text-macaron-subtext mt-2">
+                啟動時會自動從 https://exending.github.io/mydbbs/cont.csv 匯入尚未存在的日期；寫入需提供具 Contents 權限的 Token。
+            </p>
+        </section>
 
-            <!-- 左側：記錄每天的恩典 -->
+        <!-- 上方操作區：記錄表單 + CSV/Excel 匯入與 CSV 匯出 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
             <section class="lg:col-span-7 bg-white/85 backdrop-blur-md rounded-3xl p-6 sm:p-7 shadow-soft border border-white">
                 <div class="flex items-center justify-between mb-4">
                     <h2 id="form-title" class="text-lg font-bold flex items-center gap-2 text-macaron-text">
@@ -132,60 +129,28 @@
 
                 <form id="grace-form" class="space-y-4">
                     <div>
-                        <label for="grace-date" class="block text-sm font-medium text-macaron-text mb-1.5 ml-1">
-                            選擇日期
-                        </label>
-                        <input
-                            type="date"
-                            id="grace-date"
-                            required
-                            class="w-full px-4 py-2.5 rounded-2xl bg-[#FFF9FA] border-2 border-macaron-pink/60 focus:border-macaron-pinkDark focus:outline-none text-macaron-text transition-colors"
-                        >
+                        <label for="grace-date" class="block text-sm font-medium text-macaron-text mb-1.5 ml-1">選擇日期</label>
+                        <input type="date" id="grace-date" required class="w-full px-4 py-2.5 rounded-2xl bg-[#FFF9FA] border-2 border-macaron-pink/60 focus:border-macaron-pinkDark focus:outline-none text-macaron-text transition-colors">
                     </div>
-
                     <div>
-                        <label for="grace-content" class="block text-sm font-medium text-macaron-text mb-1.5 ml-1">
-                            數算恩典內容
-                        </label>
-                        <textarea
-                            id="grace-content"
-                            rows="4"
-                            required
-                            placeholder="寫下今天讓你覺得幸福、感謝或受到祝福的事吧..."
-                            class="w-full px-4 py-3 rounded-2xl bg-[#FFF9FA] border-2 border-macaron-pink/60 focus:border-macaron-pinkDark focus:outline-none text-macaron-text placeholder:text-macaron-subtext/60 resize-none transition-colors"
-                        ></textarea>
+                        <label for="grace-content" class="block text-sm font-medium text-macaron-text mb-1.5 ml-1">數算恩典內容</label>
+                        <textarea id="grace-content" rows="4" required placeholder="寫下今天讓你覺得幸福、感謝或受到祝福的事吧..." class="w-full px-4 py-3 rounded-2xl bg-[#FFF9FA] border-2 border-macaron-pink/60 focus:border-macaron-pinkDark focus:outline-none text-macaron-text placeholder:text-macaron-subtext/60 resize-none transition-colors"></textarea>
                     </div>
-
                     <div class="flex flex-wrap gap-3 pt-1">
-                        <button
-                            type="submit"
-                            id="submit-btn"
-                            class="flex-1 min-w-[140px] py-3 px-6 rounded-2xl bg-gradient-to-r from-macaron-pink to-macaron-peach hover:from-macaron-pinkDark hover:to-macaron-peachDark text-macaron-text font-bold shadow-sm hover:shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-                        >
+                        <button type="submit" id="submit-btn" class="flex-1 min-w-[140px] py-3 px-6 rounded-2xl bg-gradient-to-r from-macaron-pink to-macaron-peach hover:from-macaron-pinkDark hover:to-macaron-peachDark text-macaron-text font-bold shadow-sm hover:shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2">
                             <i class="ph-bold ph-floppy-disk text-lg"></i>
                             <span id="submit-btn-text">儲存恩典</span>
                         </button>
-                        <button
-                            type="button"
-                            id="form-delete-btn"
-                            class="hidden py-3 px-5 rounded-2xl bg-[#FFE6EC] hover:bg-macaron-pink text-[#C95C76] font-bold transition-colors flex items-center justify-center gap-1.5"
-                        >
-                            <i class="ph-bold ph-trash"></i>
-                            刪除
+                        <button type="button" id="form-delete-btn" class="hidden py-3 px-5 rounded-2xl bg-[#FFE6EC] hover:bg-macaron-pink text-[#C95C76] font-bold transition-colors flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-trash"></i>刪除
                         </button>
-                        <button
-                            type="button"
-                            id="clear-btn"
-                            class="py-3 px-5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-macaron-subtext font-medium transition-colors flex items-center justify-center gap-1.5"
-                        >
-                            <i class="ph-bold ph-eraser"></i>
-                            清除
+                        <button type="button" id="clear-btn" class="py-3 px-5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-macaron-subtext font-medium transition-colors flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-eraser"></i>清除
                         </button>
                     </div>
                 </form>
             </section>
 
-            <!-- 右側：CSV 匯入與管理工具 -->
             <section class="lg:col-span-5 bg-white/85 backdrop-blur-md rounded-3xl p-6 sm:p-7 shadow-soft border border-white flex flex-col justify-between">
                 <div>
                     <h2 class="text-lg font-bold flex items-center gap-2 text-macaron-text mb-3">
@@ -195,37 +160,23 @@
                         匯入 / 匯出 CSV
                     </h2>
                     <p class="text-xs text-macaron-subtext leading-relaxed mb-4 bg-macaron-mint/25 p-3 rounded-2xl border border-macaron-mint/60">
-                        僅支援 <strong>.csv</strong> 檔案（UTF-8 編碼）。<br>
+                        匯入支援 <strong>.csv / .xlsx / .xls</strong> 檔案；匯出固定為 <strong>.csv</strong>（UTF-8 BOM 編碼）。<br>
                         固定標題：<span class="font-semibold text-macaron-text">時間戳記 / 數算恩典 / Name / Date</span><br>
                         系統將自動對應 <span class="font-semibold text-macaron-text">Date</span> 與 <span class="font-semibold text-macaron-text">數算恩典</span>，並自動略過已存在的日期。
                     </p>
-
-                    <!-- 上傳按鈕區塊 -->
-                    <label for="csv-upload" class="group cursor-pointer flex flex-col items-center justify-center w-full h-32 rounded-2xl border-2 border-dashed border-macaron-blueDark/60 bg-macaron-blue/15 hover:bg-macaron-blue/30 transition-all mb-4">
+                    <label for="excel-upload" class="group cursor-pointer flex flex-col items-center justify-center w-full h-32 rounded-2xl border-2 border-dashed border-macaron-blueDark/60 bg-macaron-blue/15 hover:bg-macaron-blue/30 transition-all mb-4">
                         <i class="ph-duotone ph-cloud-arrow-up text-4xl text-macaron-blueDark group-hover:scale-110 transition-transform mb-1"></i>
-                        <span class="text-sm font-bold text-macaron-text">點擊選擇 CSV 檔案匯入</span>
-                        <span class="text-xs text-macaron-subtext mt-0.5">支援拖曳或點擊瀏覽（.csv）</span>
-                        <input id="csv-upload" type="file" accept=".csv,text/csv" class="hidden">
+                        <span class="text-sm font-bold text-macaron-text">點擊選擇 CSV / Excel 檔案匯入</span>
+                        <span class="text-xs text-macaron-subtext mt-0.5">支援拖曳或點擊瀏覽</span>
+                        <input id="excel-upload" type="file" accept=".xlsx,.xls,.csv" class="hidden">
                     </label>
                 </div>
-
-                <!-- 輔助按鈕：下載範例 & 匯出資料 -->
                 <div class="grid grid-cols-2 gap-3">
-                    <button
-                        type="button"
-                        id="download-sample-btn"
-                        class="py-2.5 px-3 rounded-2xl bg-macaron-lavender/70 hover:bg-macaron-lavender text-macaron-text text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm"
-                    >
-                        <i class="ph-bold ph-download-simple text-base"></i>
-                        下載範例 CSV
+                    <button type="button" id="download-sample-btn" class="py-2.5 px-3 rounded-2xl bg-macaron-lavender/70 hover:bg-macaron-lavender text-macaron-text text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="ph-bold ph-download-simple text-base"></i>下載範例 CSV
                     </button>
-                    <button
-                        type="button"
-                        id="export-data-btn"
-                        class="py-2.5 px-3 rounded-2xl bg-macaron-butter/80 hover:bg-macaron-butter text-macaron-text text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm"
-                    >
-                        <i class="ph-bold ph-export text-base"></i>
-                        匯出 CSV
+                    <button type="button" id="export-data-btn" class="py-2.5 px-3 rounded-2xl bg-macaron-butter/80 hover:bg-macaron-butter text-macaron-text text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="ph-bold ph-export text-base"></i>匯出 CSV 資料
                     </button>
                 </div>
             </section>
@@ -235,66 +186,39 @@
         <section class="flex flex-wrap items-center justify-between gap-4 mb-6 bg-white/75 backdrop-blur-sm px-5 py-3.5 rounded-2xl shadow-sm border border-white">
             <div class="flex flex-wrap items-center gap-3">
                 <label for="year-filter" class="text-sm font-bold text-macaron-text flex items-center gap-1.5">
-                    <i class="ph-bold ph-calendar-blank text-macaron-lavenderDark text-lg"></i>
-                    篩選年份：
+                    <i class="ph-bold ph-calendar-blank text-macaron-lavenderDark text-lg"></i>篩選年份：
                 </label>
-                <select
-                    id="year-filter"
-                    class="px-4 py-1.5 rounded-xl bg-white border-2 border-macaron-lavender focus:border-macaron-lavenderDark focus:outline-none text-sm font-bold text-macaron-text cursor-pointer"
-                >
-                    <!-- 由 JS 動態產生年份選項 -->
-                </select>
-                <button
-                    type="button"
-                    id="clear-year-btn"
-                    class="px-3.5 py-1.5 rounded-xl bg-[#FFE6EC] hover:bg-macaron-pink text-[#C95C76] text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5 shadow-sm"
-                >
-                    <i class="ph-bold ph-trash"></i>
-                    <span id="clear-year-btn-text">清空年度資料</span>
+                <select id="year-filter" class="px-4 py-1.5 rounded-xl bg-white border-2 border-macaron-lavender focus:border-macaron-lavenderDark focus:outline-none text-sm font-bold text-macaron-text cursor-pointer"></select>
+                <button type="button" id="clear-year-btn" class="px-3.5 py-1.5 rounded-xl bg-[#FFE6EC] hover:bg-macaron-pink text-[#C95C76] text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5 shadow-sm">
+                    <i class="ph-bold ph-trash"></i><span id="clear-year-btn-text">清空年度資料</span>
                 </button>
             </div>
-
             <div class="flex items-center gap-2 bg-macaron-butter/60 px-4 py-1.5 rounded-full border border-macaron-butterDark/40">
                 <i class="ph-fill ph-star text-macaron-butterDark"></i>
-                <span class="text-sm text-macaron-text">
-                    本年度共數算了 <strong id="year-count" class="text-base mx-0.5">0</strong> 筆恩典
-                </span>
+                <span class="text-sm text-macaron-text">本年度共數算了 <strong id="year-count" class="text-base mx-0.5">0</strong> 筆恩典</span>
             </div>
         </section>
 
-        <!-- 恩典小框網格列表 -->
-        <main id="grace-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            <!-- 卡片由 JS 動態渲染 -->
-        </main>
+        <main id="grace-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></main>
 
-        <!-- 空狀態提示 -->
         <div id="empty-state" class="hidden flex-col items-center justify-center py-16 px-4 text-center bg-white/60 backdrop-blur-sm rounded-3xl border border-dashed border-macaron-pinkDark/50 mt-4">
             <div class="w-20 h-20 rounded-full bg-macaron-pink/40 flex items-center justify-center mb-4">
                 <i class="ph-duotone ph-plant text-5xl text-macaron-pinkDark"></i>
             </div>
             <h3 class="text-lg font-bold text-macaron-text mb-1">這個年份還沒有恩典紀錄喔</h3>
-            <p class="text-sm text-macaron-subtext max-w-xs">
-                試著在上方表單記下今天的感恩小事，或是匯入您的 CSV 檔案吧！
-            </p>
+            <p class="text-sm text-macaron-subtext max-w-xs">試著在上方表單記下今天的感恩小事，或是匯入您的 CSV / Excel 檔案吧！</p>
         </div>
-
     </div>
 
-    <!-- 編輯彈窗 (Modal) -->
+    <!-- 編輯 / 刪除 / 放大瀏覽 Modal -->
     <div id="edit-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#5A4E59]/30 backdrop-blur-sm p-4">
         <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border-2 border-macaron-lavender animate-float-in">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold flex items-center gap-2 text-macaron-text">
-                    <span class="w-8 h-8 rounded-full bg-macaron-lavender flex items-center justify-center">
-                        <i class="ph-bold ph-pencil-simple"></i>
-                    </span>
-                    編輯恩典紀錄
+                    <span class="w-8 h-8 rounded-full bg-macaron-lavender flex items-center justify-center"><i class="ph-bold ph-pencil-simple"></i></span>編輯恩典紀錄
                 </h3>
-                <button id="close-edit-modal" class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-macaron-subtext transition-colors">
-                    <i class="ph-bold ph-x text-lg"></i>
-                </button>
+                <button id="close-edit-modal" class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-macaron-subtext"><i class="ph-bold ph-x text-lg"></i></button>
             </div>
-
             <form id="edit-modal-form" class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-macaron-subtext mb-1">日期</label>
@@ -303,91 +227,62 @@
                 </div>
                 <div>
                     <label for="edit-modal-content" class="block text-xs font-bold text-macaron-subtext mb-1">恩典內容</label>
-                    <textarea
-                        id="edit-modal-content"
-                        rows="5"
-                        required
-                        class="w-full px-4 py-3 rounded-2xl bg-[#FAF7FF] border-2 border-macaron-lavender focus:border-macaron-lavenderDark focus:outline-none text-macaron-text resize-none"
-                    ></textarea>
+                    <textarea id="edit-modal-content" rows="5" required class="w-full px-4 py-3 rounded-2xl bg-[#FAF7FF] border-2 border-macaron-lavender focus:border-macaron-lavenderDark focus:outline-none text-macaron-text resize-none"></textarea>
                 </div>
                 <div class="flex gap-3 pt-2">
-                    <button type="button" id="cancel-edit-modal" class="flex-1 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-macaron-subtext font-bold transition-colors">
-                        取消
-                    </button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-macaron-lavender hover:bg-macaron-lavenderDark text-macaron-text font-bold transition-colors shadow-sm">
-                        儲存修改
-                    </button>
+                    <button type="button" id="cancel-edit-modal" class="flex-1 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-macaron-subtext font-bold">取消</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-macaron-lavender hover:bg-macaron-lavenderDark text-macaron-text font-bold shadow-sm">儲存修改</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- 刪除確認彈窗 (Modal) -->
     <div id="delete-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#5A4E59]/30 backdrop-blur-sm p-4">
         <div class="bg-white rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl border-2 border-macaron-pink animate-float-in">
-            <div class="w-16 h-16 rounded-full bg-macaron-pink/40 flex items-center justify-center mx-auto mb-4">
-                <i class="ph-duotone ph-trash text-3xl text-macaron-pinkDark"></i>
-            </div>
+            <div class="w-16 h-16 rounded-full bg-macaron-pink/40 flex items-center justify-center mx-auto mb-4"><i class="ph-duotone ph-trash text-3xl text-macaron-pinkDark"></i></div>
             <h3 id="delete-modal-title" class="text-lg font-bold text-macaron-text mb-2">確定要刪除嗎？</h3>
-            <p id="delete-modal-desc" class="text-sm text-macaron-subtext mb-6">
-                將移除 <strong id="delete-modal-date-display" class="text-macaron-text"></strong> 的恩典紀錄，刪除後無法復原喔。
-            </p>
+            <p id="delete-modal-desc" class="text-sm text-macaron-subtext mb-6"></p>
             <div class="flex gap-3">
-                <button id="cancel-delete-modal" class="flex-1 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-macaron-subtext font-bold transition-colors">
-                    先不要
-                </button>
-                <button id="confirm-delete-btn" class="flex-1 py-2.5 rounded-2xl bg-macaron-pink hover:bg-macaron-pinkDark text-macaron-text font-bold transition-colors shadow-sm">
-                    確定刪除
-                </button>
+                <button id="cancel-delete-modal" class="flex-1 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-macaron-subtext font-bold">先不要</button>
+                <button id="confirm-delete-btn" class="flex-1 py-2.5 rounded-2xl bg-macaron-pink hover:bg-macaron-pinkDark text-macaron-text font-bold shadow-sm">確定刪除</button>
             </div>
         </div>
     </div>
 
-    <!-- 放大置中瀏覽彈窗 (Modal) -->
     <div id="view-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#5A4E59]/35 backdrop-blur-sm p-4">
         <div id="view-modal-card" class="bg-white rounded-3xl w-full max-w-lg p-7 sm:p-8 shadow-2xl border-2 border-macaron-pink animate-float-in relative">
-            <button id="close-view-modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/80 hover:bg-gray-100 flex items-center justify-center text-macaron-subtext transition-colors shadow-sm" title="關閉">
-                <i class="ph-bold ph-x text-lg"></i>
-            </button>
-
+            <button id="close-view-modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/80 hover:bg-gray-100 flex items-center justify-center text-macaron-subtext shadow-sm"><i class="ph-bold ph-x text-lg"></i></button>
             <div class="flex items-center gap-3 mb-5 pr-10">
                 <span id="view-modal-badge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm sm:text-base font-bold text-macaron-text bg-macaron-pink/60">
-                    <i class="ph-bold ph-calendar-heart text-macaron-pinkDark"></i>
-                    <span id="view-modal-date-display"></span>
+                    <i class="ph-bold ph-calendar-heart text-macaron-pinkDark"></i><span id="view-modal-date-display"></span>
                 </span>
                 <span id="view-modal-weekday" class="text-sm font-medium text-macaron-subtext"></span>
             </div>
-
             <div class="max-h-[55vh] overflow-y-auto pr-1 mb-6">
                 <p id="view-modal-content" class="text-base sm:text-lg leading-relaxed text-macaron-text whitespace-pre-wrap break-words"></p>
             </div>
-
             <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-black/5">
-                <button
-                    type="button"
-                    id="view-modal-edit-btn"
-                    class="px-4 py-2 rounded-2xl bg-white/90 hover:bg-macaron-lavender/40 text-sm font-bold text-macaron-text shadow-sm transition-colors flex items-center gap-1.5 border border-black/5"
-                >
-                    <i class="ph-bold ph-pencil-simple text-macaron-lavenderDark"></i>
-                    編輯
+                <button type="button" id="view-modal-edit-btn" class="px-4 py-2 rounded-2xl bg-white/90 hover:bg-macaron-lavender/40 text-sm font-bold text-macaron-text shadow-sm border border-black/5 flex items-center gap-1.5">
+                    <i class="ph-bold ph-pencil-simple text-macaron-lavenderDark"></i>編輯
                 </button>
-                <button
-                    type="button"
-                    id="view-modal-delete-btn"
-                    class="px-4 py-2 rounded-2xl bg-[#FFE6EC] hover:bg-macaron-pink text-sm font-bold text-[#C95C76] shadow-sm transition-colors flex items-center gap-1.5"
-                >
-                    <i class="ph-bold ph-trash"></i>
-                    刪除
+                <button type="button" id="view-modal-delete-btn" class="px-4 py-2 rounded-2xl bg-[#FFE6EC] hover:bg-macaron-pink text-sm font-bold text-[#C95C76] shadow-sm flex items-center gap-1.5">
+                    <i class="ph-bold ph-trash"></i>刪除
                 </button>
             </div>
         </div>
     </div>
 
     <script>
-        // ==========================================
-        // 常數、狀態與 DOM 元素參照
-        // ==========================================
         const STORAGE_KEY = 'grace_diary_records_v1';
+        const GH_CONFIG = {
+            owner: 'exending',
+            repo: 'mydbbs',
+            path: 'cont.csv',
+            pageUrl: 'https://exending.github.io/mydbbs/cont.csv',
+            tokenKey: 'grace_gh_pat_v1',
+            branchKey: 'grace_gh_branch_v1',
+            autoExportKey: 'grace_gh_auto_export_v1'
+        };
         const CSV_HEADERS = ['時間戳記', '數算恩典', 'Name', 'Date'];
 
         const MACARON_THEMES = [
@@ -400,11 +295,18 @@
         ];
 
         let records = [];
+        let cachedRemoteSha = null;
         let pendingDeleteDate = null;
         let pendingDeleteYear = null;
         let currentViewDate = null;
 
-        // DOM 元素
+        const ghTokenInput = document.getElementById('gh-token');
+        const ghBranchInput = document.getElementById('gh-branch');
+        const ghAutoExportCheckbox = document.getElementById('gh-auto-export');
+        const ghStatusEl = document.getElementById('gh-status');
+        const ghImportBtn = document.getElementById('gh-import-btn');
+        const ghExportBtn = document.getElementById('gh-export-btn');
+
         const graceForm = document.getElementById('grace-form');
         const graceDateInput = document.getElementById('grace-date');
         const graceContentInput = document.getElementById('grace-content');
@@ -412,18 +314,15 @@
         const submitBtnText = document.getElementById('submit-btn-text');
         const formDeleteBtn = document.getElementById('form-delete-btn');
         const clearBtn = document.getElementById('clear-btn');
-
-        const csvUpload = document.getElementById('csv-upload');
+        const excelUpload = document.getElementById('excel-upload');
         const downloadSampleBtn = document.getElementById('download-sample-btn');
         const exportDataBtn = document.getElementById('export-data-btn');
-
         const yearFilter = document.getElementById('year-filter');
         const clearYearBtn = document.getElementById('clear-year-btn');
         const clearYearBtnText = document.getElementById('clear-year-btn-text');
         const yearCountEl = document.getElementById('year-count');
         const graceGrid = document.getElementById('grace-grid');
         const emptyState = document.getElementById('empty-state');
-
         const editModal = document.getElementById('edit-modal');
         const editModalForm = document.getElementById('edit-modal-form');
         const editModalDateInput = document.getElementById('edit-modal-date');
@@ -431,13 +330,11 @@
         const editModalContent = document.getElementById('edit-modal-content');
         const closeEditModalBtn = document.getElementById('close-edit-modal');
         const cancelEditModalBtn = document.getElementById('cancel-edit-modal');
-
         const deleteModal = document.getElementById('delete-modal');
         const deleteModalTitle = document.getElementById('delete-modal-title');
         const deleteModalDesc = document.getElementById('delete-modal-desc');
         const cancelDeleteModalBtn = document.getElementById('cancel-delete-modal');
         const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
-
         const viewModal = document.getElementById('view-modal');
         const viewModalCard = document.getElementById('view-modal-card');
         const viewModalBadge = document.getElementById('view-modal-badge');
@@ -447,147 +344,39 @@
         const closeViewModalBtn = document.getElementById('close-view-modal');
         const viewModalEditBtn = document.getElementById('view-modal-edit-btn');
         const viewModalDeleteBtn = document.getElementById('view-modal-delete-btn');
-
         const toastContainer = document.getElementById('toast-container');
 
-        // ==========================================
-        // 工具函式
-        // ==========================================
         function getTodayString() {
             const d = new Date();
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            const dd = String(d.getDate()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd}`;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
-
         function getWeekdayName(dateStr) {
             if (!dateStr) return '';
             const parts = dateStr.split('-').map(Number);
             if (parts.length !== 3) return '';
             const d = new Date(parts[0], parts[1] - 1, parts[2]);
-            const names = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
-            return names[d.getDay()] || '';
+            return ['週日', '週一', '週二', '週三', '週四', '週五', '週六'][d.getDay()] || '';
         }
-
         function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
-
-        function parseDateValue(raw) {
+        function parseExcelDate(raw) {
             if (raw === null || raw === undefined || raw === '') return null;
+            if (typeof raw === 'number' && isFinite(raw)) {
+                const d = new Date(Math.floor(raw - 25569) * 86400 * 1000);
+                if (isNaN(d.getTime())) return null;
+                return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+            }
             const s = String(raw).trim();
             if (!s) return null;
-            // YYYY-MM-DD 或 YYYY/MM/DD
             let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-            if (m) {
-                return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
-            }
-            // M/D/YYYY 或 MM/DD/YYYY
+            if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
             m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
-            if (m) {
-                return `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
-            }
+            if (m) return `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
             const d = new Date(s);
-            if (!isNaN(d.getTime())) {
-                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-            }
+            if (!isNaN(d.getTime())) return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
             return null;
         }
-
-        function escapeCSVField(val) {
-            const s = String(val ?? '');
-            if (/[",\r\n]/.test(s)) {
-                return `"${s.replace(/"/g, '""')}"`;
-            }
-            return s;
-        }
-
-        function buildCSV(rows, headers = CSV_HEADERS) {
-            const lines = [headers.map(escapeCSVField).join(',')];
-            rows.forEach(row => {
-                lines.push(headers.map(h => escapeCSVField(row[h] ?? '')).join(','));
-            });
-            return '\uFEFF' + lines.join('\r\n');
-        }
-
-        function downloadCSVFile(filename, csvText) {
-            const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename.toLowerCase().endsWith('.csv') ? filename : `${filename}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }
-
-        function parseCSV(text) {
-            const cleanText = String(text ?? '').replace(/^\uFEFF/, '');
-            const matrix = [];
-            let row = [];
-            let field = '';
-            let inQuotes = false;
-
-            for (let i = 0; i < cleanText.length; i++) {
-                const ch = cleanText[i];
-                const next = cleanText[i + 1];
-
-                if (inQuotes) {
-                    if (ch === '"' && next === '"') {
-                        field += '"';
-                        i++;
-                    } else if (ch === '"') {
-                        inQuotes = false;
-                    } else {
-                        field += ch;
-                    }
-                } else {
-                    if (ch === '"') {
-                        inQuotes = true;
-                    } else if (ch === ',') {
-                        row.push(field);
-                        field = '';
-                    } else if (ch === '\r' && next === '\n') {
-                        row.push(field);
-                        matrix.push(row);
-                        row = [];
-                        field = '';
-                        i++;
-                    } else if (ch === '\n' || ch === '\r') {
-                        row.push(field);
-                        matrix.push(row);
-                        row = [];
-                        field = '';
-                    } else {
-                        field += ch;
-                    }
-                }
-            }
-            if (field.length > 0 || row.length > 0) {
-                row.push(field);
-                matrix.push(row);
-            }
-
-            const nonEmptyRows = matrix.filter(r => r.some(cell => String(cell).trim() !== ''));
-            if (nonEmptyRows.length === 0) return [];
-
-            const headers = nonEmptyRows[0].map(h => String(h ?? '').trim());
-            return nonEmptyRows.slice(1).map(cells => {
-                const obj = {};
-                headers.forEach((h, idx) => {
-                    if (h) obj[h] = cells[idx] ?? '';
-                });
-                return obj;
-            });
-        }
-
         function showToast(message, type = 'info') {
             const styles = {
                 success: 'bg-[#E8F8F0] border-macaron-mintDark text-[#2D6A4F]',
@@ -595,12 +384,7 @@
                 error: 'bg-[#FFE6EC] border-macaron-pinkDark text-[#9B2C49]',
                 info: 'bg-[#F0F7FF] border-macaron-blueDark text-[#2C5282]'
             };
-            const icons = {
-                success: 'ph-check-circle',
-                warning: 'ph-warning-circle',
-                error: 'ph-x-circle',
-                info: 'ph-info'
-            };
+            const icons = { success: 'ph-check-circle', warning: 'ph-warning-circle', error: 'ph-x-circle', info: 'ph-info' };
             const toast = document.createElement('div');
             toast.className = `animate-slide-down pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border-2 shadow-soft text-sm font-bold ${styles[type] || styles.info}`;
             toast.innerHTML = `<i class="ph-fill ${icons[type] || icons.info} text-lg shrink-0"></i><span>${escapeHtml(message)}</span>`;
@@ -614,97 +398,249 @@
         }
 
         // ==========================================
-        // 資料存取 (localStorage + IndexedDB 雙重備份)
+        // CSV 轉換與 UTF-8 Base64 編碼
+        // ==========================================
+        function escapeCsvCell(value) {
+            const str = String(value ?? '');
+            if (/[",\r\n]/.test(str)) {
+                return `"${str.replace(/"/g, '""')}"`;
+            }
+            return str;
+        }
+
+        function buildCsvContent(rows = null) {
+            const sourceRows = rows || [...records]
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .map(r => ({
+                    '時間戳記': r.timestamp || '',
+                    '數算恩典': r.content,
+                    'Name': r.name || '',
+                    'Date': r.date
+                }));
+            const headerLine = CSV_HEADERS.map(escapeCsvCell).join(',');
+            const dataLines = sourceRows.map(row =>
+                CSV_HEADERS.map(h => escapeCsvCell(row[h])).join(',')
+            );
+            return '\uFEFF' + [headerLine, ...dataLines].join('\r\n');
+        }
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+            }
+            return btoa(binary);
+        }
+
+        function downloadCsvFile(filename, csvContent) {
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        // ==========================================
+        // Excel / CSV 解析與合併（不覆蓋已有日期）
+        // ==========================================
+        function mergeExcelArrayBuffer(arrayBuffer, sourceLabel = 'CSV / Excel') {
+            const data = new Uint8Array(arrayBuffer);
+            const workbook = XLSX.read(data, { type: 'array', cellDates: false });
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+            if (!rows || rows.length === 0) return { addedCount: 0, skippedCount: 0, invalidCount: 0 };
+
+            const existingDates = new Set(records.map(r => r.date));
+            let addedCount = 0, skippedCount = 0, invalidCount = 0;
+
+            rows.forEach(row => {
+                const normalizedDate = parseExcelDate(row['Date']);
+                const rawContent = String(row['數算恩典'] ?? '').trim();
+                const rawTimestamp = String(row['時間戳記'] ?? '').trim();
+                const rawName = String(row['Name'] ?? '').trim();
+
+                if (!normalizedDate || !rawContent) { invalidCount++; return; }
+                if (existingDates.has(normalizedDate)) { skippedCount++; return; }
+
+                records.push({
+                    date: normalizedDate,
+                    content: rawContent,
+                    timestamp: rawTimestamp || new Date().toLocaleString('zh-TW'),
+                    name: rawName
+                });
+                existingDates.add(normalizedDate);
+                addedCount++;
+            });
+
+            if (addedCount > 0) {
+                saveRecords();
+                renderYearFilter();
+                renderGrid();
+                syncFormWithDate(graceDateInput.value);
+            }
+            return { addedCount, skippedCount, invalidCount, sourceLabel };
+        }
+
+        // ==========================================
+        // GitHub cont.csv 匯入 / 匯出（標準 CSV）
+        // ==========================================
+        function loadGitHubConfig() {
+            ghTokenInput.value = localStorage.getItem(GH_CONFIG.tokenKey) || '';
+            ghBranchInput.value = localStorage.getItem(GH_CONFIG.branchKey) || 'main';
+            const savedAuto = localStorage.getItem(GH_CONFIG.autoExportKey);
+            ghAutoExportCheckbox.checked = savedAuto === null ? true : savedAuto === 'true';
+        }
+        function saveGitHubConfig() {
+            localStorage.setItem(GH_CONFIG.tokenKey, ghTokenInput.value.trim());
+            localStorage.setItem(GH_CONFIG.branchKey, (ghBranchInput.value || 'main').trim());
+            localStorage.setItem(GH_CONFIG.autoExportKey, String(ghAutoExportCheckbox.checked));
+        }
+
+        async function fetchRemoteSha(branch, token) {
+            const url = `https://api.github.com/repos/${GH_CONFIG.owner}/${GH_CONFIG.repo}/contents/${GH_CONFIG.path}?ref=${encodeURIComponent(branch)}`;
+            const headers = { 'Accept': 'application/vnd.github+json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            const res = await fetch(url, { headers });
+            if (!res.ok) return null;
+            const json = await res.json();
+            return json.sha || null;
+        }
+
+        async function importFromGitHubCsv(silentIfMissing = false) {
+            const branch = (ghBranchInput.value || 'main').trim();
+            const candidateUrls = [
+                `${GH_CONFIG.pageUrl}?t=${Date.now()}`,
+                `https://raw.githubusercontent.com/${GH_CONFIG.owner}/${GH_CONFIG.repo}/${encodeURIComponent(branch)}/${GH_CONFIG.path}?t=${Date.now()}`
+            ];
+
+            for (const url of candidateUrls) {
+                try {
+                    const res = await fetch(url, { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const buf = await res.arrayBuffer();
+                    const { addedCount, skippedCount } = mergeExcelArrayBuffer(buf, 'GitHub cont.csv');
+                    ghStatusEl.textContent = `已從 GitHub 匯入 cont.csv：新增 ${addedCount} 筆、略過已存在日期 ${skippedCount} 筆。`;
+                    if (addedCount > 0) showToast(`已從 GitHub 匯入 ${addedCount} 筆新日期紀錄（略過 ${skippedCount} 筆）`, 'success');
+                    return true;
+                } catch (_) {}
+            }
+
+            ghStatusEl.textContent = '尚未讀取到遠端 cont.csv（可能尚無檔案或受 CORS 限制），已保留本機紀錄。';
+            if (!silentIfMissing) showToast('無法讀取 GitHub cont.csv', 'warning');
+            return false;
+        }
+
+        async function exportToGitHubCsv(useKeepalive = false) {
+            saveGitHubConfig();
+            const token = ghTokenInput.value.trim();
+            const branch = (ghBranchInput.value || 'main').trim();
+            if (!token) {
+                ghStatusEl.textContent = '未設定 GitHub PAT，略過自動匯出至 cont.csv（本機備份已更新）。';
+                if (!useKeepalive) showToast('請先輸入 GitHub Token 才能匯出至 cont.csv', 'warning');
+                return false;
+            }
+            if (!cachedRemoteSha) {
+                cachedRemoteSha = await fetchRemoteSha(branch, token);
+            }
+
+            const csvBase64 = utf8ToBase64(buildCsvContent());
+            const apiUrl = `https://api.github.com/repos/${GH_CONFIG.owner}/${GH_CONFIG.repo}/contents/${GH_CONFIG.path}`;
+            const body = {
+                message: `chore: sync cont.csv (${getTodayString()})`,
+                content: csvBase64,
+                branch,
+                ...(cachedRemoteSha ? { sha: cachedRemoteSha } : {})
+            };
+
+            const res = await fetch(apiUrl, {
+                method: 'PUT',
+                keepalive: useKeepalive,
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(body)
+            });
+
+            if (res.ok) {
+                const json = await res.json().catch(() => ({}));
+                if (json?.content?.sha) cachedRemoteSha = json.content.sha;
+                ghStatusEl.textContent = `已匯出 ${records.length} 筆資料至 GitHub cont.csv（${new Date().toLocaleTimeString('zh-TW')}）。`;
+                if (!useKeepalive) showToast('已成功匯出至 GitHub cont.csv！', 'success');
+                return true;
+            } else {
+                const errText = await res.text().catch(() => '');
+                ghStatusEl.textContent = `匯出至 GitHub 失敗（HTTP ${res.status}）。`;
+                if (!useKeepalive) showToast(`GitHub 匯出失敗：${res.status}`, 'error');
+                console.warn('GitHub export error:', errText);
+                return false;
+            }
+        }
+
+        // ==========================================
+        // 本機儲存（localStorage + IndexedDB）
         // ==========================================
         const IDB_NAME = 'GraceDiaryDB';
         const IDB_STORE = 'recordsStore';
-
         function openIDB() {
             return new Promise((resolve, reject) => {
-                if (!window.indexedDB) {
-                    return reject(new Error('瀏覽器不支援 IndexedDB'));
-                }
-                const request = indexedDB.open(IDB_NAME, 1);
-                request.onupgradeneeded = (e) => {
+                if (!window.indexedDB) return reject(new Error('No IDB'));
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = (e) => {
                     const db = e.target.result;
-                    if (!db.objectStoreNames.contains(IDB_STORE)) {
-                        db.createObjectStore(IDB_STORE);
-                    }
+                    if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
                 };
-                request.onsuccess = () => resolve(request.result);
-                request.onerror = () => reject(request.error);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
             });
         }
-
         async function saveToIDB(data) {
             try {
                 const db = await openIDB();
-                const tx = db.transaction(IDB_STORE, 'readwrite');
-                tx.objectStore(IDB_STORE).put(data, STORAGE_KEY);
-            } catch (e) {
-                console.warn('IndexedDB 寫入失敗:', e);
-            }
+                db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).put(data, STORAGE_KEY);
+            } catch (_) {}
         }
-
         async function loadFromIDB() {
             try {
                 const db = await openIDB();
-                return new Promise((resolve) => {
-                    const tx = db.transaction(IDB_STORE, 'readonly');
-                    const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+                return await new Promise((resolve) => {
+                    const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(STORAGE_KEY);
                     req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : null);
                     req.onerror = () => resolve(null);
                 });
-            } catch (e) {
-                console.warn('IndexedDB 讀取失敗:', e);
-                return null;
-            }
+            } catch (_) { return null; }
         }
-
         async function loadRecords() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        records = parsed;
-                        return;
-                    }
+                    if (Array.isArray(parsed) && parsed.length > 0) { records = parsed; return; }
                 }
-            } catch (e) {
-                console.warn('讀取 localStorage 失敗:', e);
-            }
-
+            } catch (_) {}
             const idbRecords = await loadFromIDB();
             if (idbRecords && idbRecords.length > 0) {
                 records = idbRecords;
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-                } catch (_) {}
-                showToast('已從瀏覽器備份還原您的恩典紀錄！', 'info');
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (_) {}
                 return;
             }
-
             records = [];
         }
-
         function saveRecords() {
-            let lsOk = false;
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-                lsOk = true;
-            } catch (e) {
-                console.error('寫入 localStorage 失敗:', e);
-            }
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (_) {}
             saveToIDB(records);
-
-            if (!lsOk) {
-                showToast('目前環境限制自動儲存，建議點擊「匯出 CSV」備份！', 'warning');
-            }
         }
 
         // ==========================================
-        // UI 渲染與同步
+        // UI 渲染與互動
         // ==========================================
         function syncFormWithDate(dateStr) {
             const existing = records.find(r => r.date === dateStr);
@@ -719,83 +655,47 @@
                 formDeleteBtn.classList.add('hidden');
             }
         }
-
         function renderYearFilter(preferredYear = null) {
             const currentYear = String(new Date().getFullYear());
             const yearSet = new Set([currentYear]);
-            records.forEach(r => {
-                if (r.date && r.date.length >= 4) {
-                    yearSet.add(r.date.substring(0, 4));
-                }
-            });
-
+            records.forEach(r => { if (r.date && r.date.length >= 4) yearSet.add(r.date.substring(0, 4)); });
             const sortedYears = Array.from(yearSet).sort((a, b) => Number(b) - Number(a));
             const prevSelected = preferredYear || yearFilter.value || currentYear;
-
-            yearFilter.innerHTML = sortedYears
-                .map(y => `<option value="${y}">${y} 年</option>`)
-                .join('');
-
-            if (sortedYears.includes(prevSelected)) {
-                yearFilter.value = prevSelected;
-            } else {
-                yearFilter.value = sortedYears[0];
-            }
+            yearFilter.innerHTML = sortedYears.map(y => `<option value="${y}">${y} 年</option>`).join('');
+            yearFilter.value = sortedYears.includes(prevSelected) ? prevSelected : sortedYears[0];
         }
-
         function renderGrid() {
             const selectedYear = yearFilter.value;
             clearYearBtnText.textContent = `清空 ${selectedYear} 年資料`;
-            const filtered = records
-                .filter(r => r.date && r.date.startsWith(selectedYear))
-                .sort((a, b) => b.date.localeCompare(a.date));
-
+            const filtered = records.filter(r => r.date && r.date.startsWith(selectedYear)).sort((a, b) => b.date.localeCompare(a.date));
             yearCountEl.textContent = filtered.length;
-
             if (filtered.length === 0) {
                 graceGrid.innerHTML = '';
                 emptyState.classList.remove('hidden');
                 emptyState.classList.add('flex');
                 return;
             }
-
             emptyState.classList.add('hidden');
             emptyState.classList.remove('flex');
-
             graceGrid.innerHTML = filtered.map((item, idx) => {
                 const theme = MACARON_THEMES[idx % MACARON_THEMES.length];
-                const weekday = getWeekdayName(item.date);
                 return `
-                    <article data-action="view" data-date="${escapeHtml(item.date)}" data-theme-idx="${idx % MACARON_THEMES.length}" class="animate-float-in cursor-pointer flex flex-col justify-between rounded-3xl p-5 border-2 ${theme.bg} ${theme.border} shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-300" style="animation-delay: ${Math.min(idx * 30, 300)}ms" title="點擊放大瀏覽">
+                    <article data-action="view" data-date="${escapeHtml(item.date)}" data-theme-idx="${idx % MACARON_THEMES.length}" class="animate-float-in cursor-pointer flex flex-col justify-between rounded-3xl p-5 border-2 ${theme.bg} ${theme.border} shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-300">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-3">
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-macaron-text ${theme.badge}">
-                                    <i class="ph-bold ph-calendar-heart ${theme.accent}"></i>
-                                    ${escapeHtml(item.date)}
+                                    <i class="ph-bold ph-calendar-heart ${theme.accent}"></i>${escapeHtml(item.date)}
                                 </span>
-                                <span class="text-xs font-medium text-macaron-subtext">${weekday}</span>
+                                <span class="text-xs font-medium text-macaron-subtext">${getWeekdayName(item.date)}</span>
                             </div>
                             <p class="text-sm sm:text-[15px] leading-relaxed text-macaron-text whitespace-pre-wrap break-words min-h-[3.5rem]">${escapeHtml(item.content)}</p>
                         </div>
-
                         <div class="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-black/5">
-                            <button
-                                type="button"
-                                data-action="edit"
-                                data-date="${escapeHtml(item.date)}"
-                                class="px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white text-xs font-bold text-macaron-text shadow-sm transition-colors flex items-center gap-1"
-                            >
-                                <i class="ph-bold ph-pencil-simple ${theme.accent}"></i>
-                                編輯
+                            <button type="button" data-action="edit" data-date="${escapeHtml(item.date)}" class="px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white text-xs font-bold text-macaron-text shadow-sm flex items-center gap-1">
+                                <i class="ph-bold ph-pencil-simple ${theme.accent}"></i>編輯
                             </button>
-                            <button
-                                type="button"
-                                data-action="delete"
-                                data-date="${escapeHtml(item.date)}"
-                                class="px-3 py-1.5 rounded-xl bg-white/80 hover:bg-[#FFE6EC] text-xs font-bold text-[#C95C76] shadow-sm transition-colors flex items-center gap-1"
-                            >
-                                <i class="ph-bold ph-trash"></i>
-                                刪除
+                            <button type="button" data-action="delete" data-date="${escapeHtml(item.date)}" class="px-3 py-1.5 rounded-xl bg-white/80 hover:bg-[#FFE6EC] text-xs font-bold text-[#C95C76] shadow-sm flex items-center gap-1">
+                                <i class="ph-bold ph-trash"></i>刪除
                             </button>
                         </div>
                     </article>
@@ -803,78 +703,52 @@
             }).join('');
         }
 
-        // ==========================================
-        // 事件綁定
-        // ==========================================
-        graceDateInput.addEventListener('change', () => {
-            syncFormWithDate(graceDateInput.value);
-        });
+        ghImportBtn.addEventListener('click', () => importFromGitHubCsv(false));
+        ghExportBtn.addEventListener('click', () => exportToGitHubCsv(false));
+        [ghTokenInput, ghBranchInput, ghAutoExportCheckbox].forEach(el => el.addEventListener('change', saveGitHubConfig));
 
+        graceDateInput.addEventListener('change', () => syncFormWithDate(graceDateInput.value));
         clearBtn.addEventListener('click', () => {
             graceContentInput.value = '';
             graceDateInput.value = getTodayString();
             syncFormWithDate(graceDateInput.value);
-            graceContentInput.focus();
         });
-
         formDeleteBtn.addEventListener('click', () => {
             const date = graceDateInput.value;
-            if (!date || !records.some(r => r.date === date)) return;
-            openDeleteSingleModal(date);
+            if (date && records.some(r => r.date === date)) openDeleteSingleModal(date);
         });
-
         clearYearBtn.addEventListener('click', () => {
             const selectedYear = yearFilter.value;
             const count = records.filter(r => r.date && r.date.startsWith(selectedYear)).length;
-            if (count === 0) {
-                showToast(`${selectedYear} 年目前沒有任何資料需要清空喔`, 'info');
-                return;
-            }
+            if (count === 0) return showToast(`${selectedYear} 年目前沒有任何資料需要清空喔`, 'info');
             pendingDeleteDate = null;
             pendingDeleteYear = selectedYear;
             deleteModalTitle.textContent = `確定要清空 ${selectedYear} 年資料嗎？`;
             deleteModalDesc.innerHTML = `將移除 <strong>${selectedYear} 年共 ${count} 筆</strong> 的恩典紀錄，清空後無法復原喔。`;
-            deleteModal.classList.remove('hidden');
-            deleteModal.classList.add('flex');
+            deleteModal.classList.remove('hidden'); deleteModal.classList.add('flex');
         });
-
         function openDeleteSingleModal(date) {
-            pendingDeleteYear = null;
-            pendingDeleteDate = date;
+            pendingDeleteYear = null; pendingDeleteDate = date;
             deleteModalTitle.textContent = '確定要刪除嗎？';
             deleteModalDesc.innerHTML = `將移除 <strong class="text-macaron-text">${escapeHtml(date)}</strong> 的恩典紀錄，刪除後無法復原喔。`;
-            deleteModal.classList.remove('hidden');
-            deleteModal.classList.add('flex');
+            deleteModal.classList.remove('hidden'); deleteModal.classList.add('flex');
         }
-
-        yearFilter.addEventListener('change', () => {
-            renderGrid();
-        });
+        yearFilter.addEventListener('change', renderGrid);
 
         graceForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const date = graceDateInput.value;
             const content = graceContentInput.value.trim();
-            if (!date || !content) {
-                showToast('請選擇日期並填寫恩典內容喔！', 'warning');
-                return;
-            }
-
-            const existingIdx = records.findIndex(r => r.date === date);
-            if (existingIdx >= 0) {
-                records[existingIdx].content = content;
-                records[existingIdx].timestamp = new Date().toLocaleString('zh-TW');
+            if (!date || !content) return showToast('請選擇日期並填寫恩典內容喔！', 'warning');
+            const idx = records.findIndex(r => r.date === date);
+            if (idx >= 0) {
+                records[idx].content = content;
+                records[idx].timestamp = new Date().toLocaleString('zh-TW');
                 showToast(`已更新 ${date} 的恩典紀錄！`, 'success');
             } else {
-                records.push({
-                    date,
-                    content,
-                    timestamp: new Date().toLocaleString('zh-TW'),
-                    name: ''
-                });
+                records.push({ date, content, timestamp: new Date().toLocaleString('zh-TW'), name: '' });
                 showToast(`已成功儲存 ${date} 的恩典！`, 'success');
             }
-
             saveRecords();
             renderYearFilter(date.substring(0, 4));
             renderGrid();
@@ -886,21 +760,12 @@
             if (btn) {
                 const action = btn.getAttribute('data-action');
                 const date = btn.getAttribute('data-date');
-
-                if (action === 'edit') {
-                    openEditModal(date);
-                } else if (action === 'delete') {
-                    openDeleteSingleModal(date);
-                }
+                if (action === 'edit') openEditModal(date);
+                else if (action === 'delete') openDeleteSingleModal(date);
                 return;
             }
-
             const card = e.target.closest('article[data-action="view"]');
-            if (card) {
-                const date = card.getAttribute('data-date');
-                const themeIdx = Number(card.getAttribute('data-theme-idx')) || 0;
-                openViewModal(date, themeIdx);
-            }
+            if (card) openViewModal(card.getAttribute('data-date'), Number(card.getAttribute('data-theme-idx')) || 0);
         });
 
         function openViewModal(date, themeIdx = 0) {
@@ -908,37 +773,18 @@
             if (!record) return;
             currentViewDate = date;
             const theme = MACARON_THEMES[themeIdx % MACARON_THEMES.length];
-
             viewModalCard.className = `rounded-3xl w-full max-w-lg p-7 sm:p-8 shadow-2xl border-2 ${theme.bg} ${theme.border} animate-float-in relative`;
             viewModalBadge.className = `inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm sm:text-base font-bold text-macaron-text ${theme.badge}`;
             viewModalDateDisplay.textContent = record.date;
             viewModalWeekday.textContent = getWeekdayName(record.date);
             viewModalContent.textContent = record.content;
-
-            viewModal.classList.remove('hidden');
-            viewModal.classList.add('flex');
+            viewModal.classList.remove('hidden'); viewModal.classList.add('flex');
         }
-
-        function closeViewModal() {
-            viewModal.classList.add('hidden');
-            viewModal.classList.remove('flex');
-            currentViewDate = null;
-        }
-
+        function closeViewModal() { viewModal.classList.add('hidden'); viewModal.classList.remove('flex'); currentViewDate = null; }
         closeViewModalBtn.addEventListener('click', closeViewModal);
         viewModal.addEventListener('click', (e) => { if (e.target === viewModal) closeViewModal(); });
-        viewModalEditBtn.addEventListener('click', () => {
-            if (!currentViewDate) return;
-            const date = currentViewDate;
-            closeViewModal();
-            openEditModal(date);
-        });
-        viewModalDeleteBtn.addEventListener('click', () => {
-            if (!currentViewDate) return;
-            const date = currentViewDate;
-            closeViewModal();
-            openDeleteSingleModal(date);
-        });
+        viewModalEditBtn.addEventListener('click', () => { const d = currentViewDate; closeViewModal(); if (d) openEditModal(d); });
+        viewModalDeleteBtn.addEventListener('click', () => { const d = currentViewDate; closeViewModal(); if (d) openDeleteSingleModal(d); });
 
         function openEditModal(date) {
             const record = records.find(r => r.date === date);
@@ -946,226 +792,99 @@
             editModalDateInput.value = record.date;
             editModalDateDisplay.textContent = `${record.date}（${getWeekdayName(record.date)}）`;
             editModalContent.value = record.content;
-            editModal.classList.remove('hidden');
-            editModal.classList.add('flex');
-            editModalContent.focus();
+            editModal.classList.remove('hidden'); editModal.classList.add('flex');
         }
-
-        function closeEditModal() {
-            editModal.classList.add('hidden');
-            editModal.classList.remove('flex');
-        }
+        function closeEditModal() { editModal.classList.add('hidden'); editModal.classList.remove('flex'); }
         closeEditModalBtn.addEventListener('click', closeEditModal);
         cancelEditModalBtn.addEventListener('click', closeEditModal);
         editModal.addEventListener('click', (e) => { if (e.target === editModal) closeEditModal(); });
-
         editModalForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const date = editModalDateInput.value;
             const content = editModalContent.value.trim();
-            if (!content) {
-                showToast('恩典內容不能空白喔', 'warning');
-                return;
-            }
+            if (!content) return showToast('恩典內容不能空白喔', 'warning');
             const idx = records.findIndex(r => r.date === date);
             if (idx >= 0) {
                 records[idx].content = content;
                 records[idx].timestamp = new Date().toLocaleString('zh-TW');
-                saveRecords();
-                renderGrid();
-                if (graceDateInput.value === date) {
-                    syncFormWithDate(date);
-                }
+                saveRecords(); renderGrid();
+                if (graceDateInput.value === date) syncFormWithDate(date);
                 showToast(`已修改 ${date} 的恩典紀錄`, 'success');
             }
             closeEditModal();
         });
 
-        function closeDeleteModal() {
-            deleteModal.classList.add('hidden');
-            deleteModal.classList.remove('flex');
-            pendingDeleteDate = null;
-            pendingDeleteYear = null;
-        }
+        function closeDeleteModal() { deleteModal.classList.add('hidden'); deleteModal.classList.remove('flex'); pendingDeleteDate = null; pendingDeleteYear = null; }
         cancelDeleteModalBtn.addEventListener('click', closeDeleteModal);
         deleteModal.addEventListener('click', (e) => { if (e.target === deleteModal) closeDeleteModal(); });
-
         confirmDeleteBtn.addEventListener('click', () => {
             if (pendingDeleteYear) {
-                const yearToClear = pendingDeleteYear;
+                const y = pendingDeleteYear;
                 const beforeLen = records.length;
-                records = records.filter(r => !(r.date && r.date.startsWith(yearToClear)));
-                const removedCount = beforeLen - records.length;
-                saveRecords();
-                renderYearFilter();
-                renderGrid();
-                syncFormWithDate(graceDateInput.value);
-                if (!records.some(r => r.date === graceDateInput.value)) {
-                    graceContentInput.value = '';
-                }
-                showToast(`已清空 ${yearToClear} 年的 ${removedCount} 筆紀錄`, 'info');
-                closeDeleteModal();
-                return;
+                records = records.filter(r => !(r.date && r.date.startsWith(y)));
+                saveRecords(); renderYearFilter(); renderGrid(); syncFormWithDate(graceDateInput.value);
+                showToast(`已清空 ${y} 年的 ${beforeLen - records.length} 筆紀錄`, 'info');
+                closeDeleteModal(); return;
             }
             if (!pendingDeleteDate) return;
-            const deletedDate = pendingDeleteDate;
-            records = records.filter(r => r.date !== deletedDate);
-            saveRecords();
-            renderYearFilter();
-            renderGrid();
-            if (graceDateInput.value === deletedDate) {
-                graceContentInput.value = '';
-                syncFormWithDate(deletedDate);
-            }
-            showToast(`已刪除 ${deletedDate} 的紀錄`, 'info');
+            const d = pendingDeleteDate;
+            records = records.filter(r => r.date !== d);
+            saveRecords(); renderYearFilter(); renderGrid();
+            if (graceDateInput.value === d) { graceContentInput.value = ''; syncFormWithDate(d); }
+            showToast(`已刪除 ${d} 的紀錄`, 'info');
             closeDeleteModal();
         });
 
-        // ==========================================
-        // CSV 匯入 / 匯出 / 範例下載
-        // ==========================================
-        csvUpload.addEventListener('change', (e) => {
+        excelUpload.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
-
-            if (!file.name.toLowerCase().endsWith('.csv') && file.type !== 'text/csv') {
-                showToast('僅支援匯入 .csv 檔案喔！', 'warning');
-                csvUpload.value = '';
-                return;
-            }
-
             const reader = new FileReader();
             reader.onload = function (evt) {
                 try {
-                    const text = String(evt.target.result ?? '');
-                    const rows = parseCSV(text);
-
-                    if (!rows || rows.length === 0) {
-                        showToast('CSV 檔案中沒有讀取到任何資料喔！', 'warning');
-                        return;
-                    }
-
-                    const existingDates = new Set(records.map(r => r.date));
-                    let addedCount = 0;
-                    let skippedCount = 0;
-                    let invalidCount = 0;
-
-                    rows.forEach(row => {
-                        const rawDate = row['Date'];
-                        const rawContent = String(row['數算恩典'] ?? '').trim();
-                        const rawTimestamp = String(row['時間戳記'] ?? '').trim();
-                        const rawName = String(row['Name'] ?? '').trim();
-
-                        const normalizedDate = parseDateValue(rawDate);
-                        if (!normalizedDate || !rawContent) {
-                            invalidCount++;
-                            return;
-                        }
-
-                        if (existingDates.has(normalizedDate)) {
-                            skippedCount++;
-                            return;
-                        }
-
-                        records.push({
-                            date: normalizedDate,
-                            content: rawContent,
-                            timestamp: rawTimestamp || new Date().toLocaleString('zh-TW'),
-                            name: rawName
-                        });
-                        existingDates.add(normalizedDate);
-                        addedCount++;
-                    });
-
-                    if (addedCount > 0) {
-                        saveRecords();
-                        renderYearFilter();
-                        renderGrid();
-                        syncFormWithDate(graceDateInput.value);
-                    }
-
-                    const msg = `成功匯入 ${addedCount} 筆、略過重複 ${skippedCount} 筆、無效 ${invalidCount} 筆`;
-                    showToast(msg, addedCount > 0 ? 'success' : 'info');
-                } catch (err) {
-                    console.error('解析 CSV 失敗:', err);
-                    showToast('讀取 CSV 失敗，請確認檔案格式是否正確', 'error');
+                    const { addedCount, skippedCount, invalidCount } = mergeExcelArrayBuffer(evt.target.result, file.name);
+                    showToast(`成功匯入 ${addedCount} 筆、略過重複 ${skippedCount} 筆、無效 ${invalidCount} 筆`, addedCount > 0 ? 'success' : 'info');
+                } catch (_) {
+                    showToast('讀取檔案失敗，請確認是否為有效的 CSV / Excel 檔案', 'error');
                 } finally {
-                    csvUpload.value = '';
+                    excelUpload.value = '';
                 }
             };
-            reader.readAsText(file, 'utf-8');
+            reader.readAsArrayBuffer(file);
         });
 
         downloadSampleBtn.addEventListener('click', () => {
-            try {
-                const sampleData = [
-                    {
-                        '時間戳記': '2027/01/01 09:00:00',
-                        '數算恩典': '新年第一天陽光很溫暖，和家人一起吃了豐盛的早餐！',
-                        'Name': '小恩',
-                        'Date': '2027/01/01'
-                    },
-                    {
-                        '時間戳記': '2026/12/31 22:30:00',
-                        '數算恩典': '感謝這一年平安度過，所有困難都成為成長的養分。',
-                        'Name': '小恩',
-                        'Date': '2026/12/31'
-                    }
-                ];
-                const csvText = buildCSV(sampleData, CSV_HEADERS);
-                downloadCSVFile('恩典數來寶_範例.csv', csvText);
-                showToast('已下載範例 CSV 檔案！', 'info');
-            } catch (err) {
-                console.error(err);
-                showToast('下載範例 CSV 失敗', 'error');
-            }
+            const sampleData = [
+                { '時間戳記': '2027/01/01 09:00:00', '數算恩典': '新年第一天陽光很溫暖！', 'Name': '小恩', 'Date': '2027/01/01' }
+            ];
+            downloadCsvFile('恩典數來寶_範例.csv', buildCsvContent(sampleData));
+            showToast('已下載範例 CSV 檔案！', 'info');
         });
 
         exportDataBtn.addEventListener('click', () => {
-            if (records.length === 0) {
-                showToast('目前還沒有任何恩典紀錄可以匯出喔', 'warning');
-                return;
-            }
-            try {
-                const exportRows = [...records]
-                    .sort((a, b) => b.date.localeCompare(a.date))
-                    .map(r => ({
-                        '時間戳記': r.timestamp || '',
-                        '數算恩典': r.content,
-                        'Name': r.name || '',
-                        'Date': r.date
-                    }));
-                const csvText = buildCSV(exportRows, CSV_HEADERS);
-                downloadCSVFile(`恩典數來寶_匯出_${getTodayString()}.csv`, csvText);
-                showToast('已成功匯出 CSV 檔案！', 'success');
-            } catch (err) {
-                console.error(err);
-                showToast('匯出 CSV 失敗', 'error');
-            }
+            if (records.length === 0) return showToast('目前還沒有任何恩典紀錄可以匯出喔', 'warning');
+            downloadCsvFile(`恩典數來寶_匯出_${getTodayString()}.csv`, buildCsvContent());
+            showToast('已成功匯出 CSV 資料！', 'success');
         });
 
-        // ==========================================
-        // 初始化與重開保留資料保護
-        // ==========================================
         window.addEventListener('beforeunload', () => {
-            if (Array.isArray(records) && records.length > 0) {
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-                } catch (_) {}
-                saveToIDB(records);
+            if (Array.isArray(records) && records.length > 0) saveRecords();
+            if (ghAutoExportCheckbox.checked && records.length > 0) {
+                exportToGitHubCsv(true).catch(() => {});
             }
         });
 
         window.addEventListener('DOMContentLoaded', async () => {
+            loadGitHubConfig();
             await loadRecords();
             const today = getTodayString();
             graceDateInput.value = today;
             renderYearFilter(today.substring(0, 4));
             renderGrid();
             syncFormWithDate(today);
+            await importFromGitHubCsv(true);
+            const token = ghTokenInput.value.trim();
+            if (token) cachedRemoteSha = await fetchRemoteSha((ghBranchInput.value || 'main').trim(), token);
         });
     </script>
 </body>
 </html>
-
-```
