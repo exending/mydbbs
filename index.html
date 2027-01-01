@@ -88,19 +88,19 @@
             <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <h2 class="text-base font-bold flex items-center gap-2 text-macaron-text">
                     <i class="ph-bold ph-github-logo text-xl"></i>
-                    GitHub 同步設定（exending / mydbbs / cont.xlsx）
+                    GitHub 同步設定（
                 </h2>
                 <div class="flex items-center gap-2">
                     <button type="button" id="gh-import-btn" class="px-3 py-1.5 rounded-xl bg-macaron-blue/60 hover:bg-macaron-blue text-xs font-bold text-macaron-text">
-                        立即匯入 cont.xlsx
+                        立即匯入 cont.csv
                     </button>
                     <button type="button" id="gh-export-btn" class="px-3 py-1.5 rounded-xl bg-macaron-mint/70 hover:bg-macaron-mint text-xs font-bold text-macaron-text">
-                        立即匯出至 cont.xlsx
+                        立即匯出至 cont.csv
                     </button>
                 </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <input id="gh-token" type="password" placeholder="GitHub PAT（寫入 cont.xlsx 用，存於本機）" class="px-3 py-2 rounded-xl bg-white border border-macaron-lavender focus:outline-none">
+                <input id="gh-token" type="password" placeholder="GitHub PAT（寫入 cont.csv 用，存於本機）" class="px-3 py-2 rounded-xl bg-white border border-macaron-lavender focus:outline-none">
                 <input id="gh-branch" type="text" value="main" placeholder="分支（預設 main）" class="px-3 py-2 rounded-xl bg-white border border-macaron-lavender focus:outline-none">
                 <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-macaron-butter/30 cursor-pointer font-medium">
                     <input id="gh-auto-export" type="checkbox" checked class="rounded">
@@ -108,7 +108,7 @@
                 </label>
             </div>
             <p id="gh-status" class="text-[11px] text-macaron-subtext mt-2">
-                啟動時會自動從 https://exending.github.io/mydbbs/cont.xlsx 匯入尚未存在的日期；寫入需提供具 Contents 權限的 Token。
+                啟動時會自動從 https://exending.github.io/mydbbs/cont.csv 匯入尚未存在的日期；寫入需提供具 Contents 權限的 Token。
             </p>
         </section>
 
@@ -277,8 +277,8 @@
         const GH_CONFIG = {
             owner: 'exending',
             repo: 'mydbbs',
-            path: 'cont.xlsx',
-            pageUrl: 'https://exending.github.io/mydbbs/cont.xlsx',
+            path: 'cont.csv',
+            pageUrl: 'https://exending.github.io/mydbbs/cont.csv',
             tokenKey: 'grace_gh_pat_v1',
             branchKey: 'grace_gh_branch_v1',
             autoExportKey: 'grace_gh_auto_export_v1'
@@ -455,7 +455,7 @@
         }
 
         // ==========================================
-        // GitHub cont.xlsx 匯入 / 匯出
+        // GitHub cont.csv 匯入 / 匯出
         // ==========================================
         function loadGitHubConfig() {
             ghTokenInput.value = localStorage.getItem(GH_CONFIG.tokenKey) || '';
@@ -491,15 +491,15 @@
                     const res = await fetch(url, { cache: 'no-store' });
                     if (!res.ok) continue;
                     const buf = await res.arrayBuffer();
-                    const { addedCount, skippedCount } = mergeExcelArrayBuffer(buf, 'GitHub cont.xlsx');
-                    ghStatusEl.textContent = `已從 GitHub 匯入 cont.xlsx：新增 ${addedCount} 筆、略過已存在日期 ${skippedCount} 筆。`;
+                    const { addedCount, skippedCount } = mergeExcelArrayBuffer(buf, 'GitHub cont.csv');
+                    ghStatusEl.textContent = `已從 GitHub 匯入 cont.csv：新增 ${addedCount} 筆、略過已存在日期 ${skippedCount} 筆。`;
                     if (addedCount > 0) showToast(`已從 GitHub 匯入 ${addedCount} 筆新日期紀錄（略過 ${skippedCount} 筆）`, 'success');
                     return true;
                 } catch (_) {}
             }
 
-            ghStatusEl.textContent = '尚未讀取到遠端 cont.xlsx（可能尚無檔案或受 CORS 限制），已保留本機紀錄。';
-            if (!silentIfMissing) showToast('無法讀取 GitHub cont.xlsx', 'warning');
+            ghStatusEl.textContent = '尚未讀取到遠端 cont.csv（可能尚無檔案或受 CORS 限制），已保留本機紀錄。';
+            if (!silentIfMissing) showToast('無法讀取 GitHub cont.csv', 'warning');
             return false;
         }
 
@@ -508,8 +508,8 @@
             const token = ghTokenInput.value.trim();
             const branch = (ghBranchInput.value || 'main').trim();
             if (!token) {
-                ghStatusEl.textContent = '未設定 GitHub PAT，略過自動匯出至 cont.xlsx（本機備份已更新）。';
-                if (!useKeepalive) showToast('請先輸入 GitHub Token 才能匯出至 cont.xlsx', 'warning');
+                ghStatusEl.textContent = '未設定 GitHub PAT，略過自動匯出至 cont.csv（本機備份已更新）。';
+                if (!useKeepalive) showToast('請先輸入 GitHub Token 才能匯出至 cont.csv', 'warning');
                 return false;
             }
             if (!cachedRemoteSha) {
@@ -518,7 +518,7 @@
 
             const apiUrl = `https://api.github.com/repos/${GH_CONFIG.owner}/${GH_CONFIG.repo}/contents/${GH_CONFIG.path}`;
             const body = {
-                message: `chore: sync cont.xlsx (${getTodayString()})`,
+                message: `chore: sync cont.csv (${getTodayString()})`,
                 content: buildExcelBase64(),
                 branch,
                 ...(cachedRemoteSha ? { sha: cachedRemoteSha } : {})
@@ -538,8 +538,8 @@
             if (res.ok) {
                 const json = await res.json().catch(() => ({}));
                 if (json?.content?.sha) cachedRemoteSha = json.content.sha;
-                ghStatusEl.textContent = `已匯出 ${records.length} 筆資料至 GitHub cont.xlsx（${new Date().toLocaleTimeString('zh-TW')}）。`;
-                if (!useKeepalive) showToast('已成功匯出至 GitHub cont.xlsx！', 'success');
+                ghStatusEl.textContent = `已匯出 ${records.length} 筆資料至 GitHub cont.csv（${new Date().toLocaleTimeString('zh-TW')}）。`;
+                if (!useKeepalive) showToast('已成功匯出至 GitHub cont.csv！', 'success');
                 return true;
             } else {
                 const errText = await res.text().catch(() => '');
