@@ -1038,7 +1038,7 @@
 
     async function deleteByDate(date) {
       if (!date) return;
-      if (!confirm(`確定要刪除 ${date} 的恩典存款嗎？`)) return;
+      if (!confirm(`確定要刪除 ${date} 嗎？`)) return;
       records = records.filter(r => r.date !== date);
       saveLocal();
       renderAll();
