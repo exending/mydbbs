@@ -260,7 +260,7 @@
       line-height: 1.6;
     }
 
-    /* Buttons (Scaled to 0.8) */
+    /* Buttons */
     .btn {
       font-family: inherit;
       font-size: 0.92rem;
@@ -276,18 +276,16 @@
       transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
       box-shadow: 0 4px 10px rgba(150, 120, 130, 0.14);
       white-space: nowrap;
-      transform: scale(0.8);
-      transform-origin: center;
     }
 
     .btn:hover {
-      transform: scale(0.8) translateY(-2px);
+      transform: translateY(-2px);
       filter: brightness(0.98);
       box-shadow: 0 6px 14px rgba(150, 120, 130, 0.22);
     }
 
     .btn:active {
-      transform: scale(0.8) translateY(0);
+      transform: translateY(0);
     }
 
     .btn-sm {
@@ -517,6 +515,23 @@
       gap: 2px;
       flex-wrap: wrap;
       margin-left: auto;
+    }
+
+    /* 只針對芥菜種子與大山挪移按鈕縮小 0.8 */
+    #modalUpdateBtn,
+    #modalDeleteBtn {
+      transform: scale(0.8);
+      transform-origin: center;
+    }
+
+    #modalUpdateBtn:hover,
+    #modalDeleteBtn:hover {
+      transform: scale(0.8) translateY(-2px);
+    }
+
+    #modalUpdateBtn:active,
+    #modalDeleteBtn:active {
+      transform: scale(0.8) translateY(0);
     }
 
     /* Modal Editable Textarea */
@@ -1268,4 +1283,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
