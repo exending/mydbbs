@@ -547,12 +547,12 @@
       <div class="panel-body">
         <div class="row">
           <div class="pat-input-wrap">
-            <input type="password" id="patInput" placeholder="請輸入 GitHub PAT（會自動記憶並更新）" autocomplete="off" />
+            <input type="password" id="patInput" placeholder="請輸入 GitHub PAT" autocomplete="off" />
             <button type="button" class="eye-btn" id="togglePatBtn" title="瞎眼·看見">👁️</button>
           </div>
         </div>
         <div class="row">
-          <button type="button" class="btn btn-sky" id="importGithubBtn">⬇️ 上兼(load)</button>
+          <button type="button" class="btn btn-sky" id="importGithubBtn">⬇️ 上尖(load)</button>
           <button type="button" class="btn btn-lavender" id="exportGithubBtn">⬆️ 下流(export)</button>
         </div>
         <div class="status-text" id="githubStatus"></div>
@@ -575,8 +575,8 @@
         </div>
         <div class="row">
           <button type="button" class="btn btn-pink" id="saveBtn">💰 存入恩典</button>
-          <button type="button" class="btn btn-danger" id="deleteCurrentBtn" style="display:none;">🗑️ 移除此日</button>
-          <button type="button" class="btn btn-mint" id="exportLocalBtn">📥 恩典滿溢 (local file)</button>
+          <button type="button" class="btn btn-danger" id="deleteCurrentBtn" style="display:none;">🗑️ 遭難之日</button>
+          <button type="button" class="btn btn-mint" id="exportLocalBtn">📥 恩典滿溢 (local)</button>
         </div>
       </div>
     </section>
@@ -600,11 +600,12 @@
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal-card">
       <div class="modal-date" id="modalDate"></div>
+      <button type="button" class="btn btn-pink" id="modalCloseBtn">X</button>
       <div class="modal-content" id="modalContent"></div>
       <div class="modal-actions">
         <button type="button" class="btn btn-butter" id="modalEditBtn">✏️ 編輯存款</button>
         <button type="button" class="btn btn-danger" id="modalDeleteBtn">🗑️ 刪除</button>
-        <button type="button" class="btn btn-pink" id="modalCloseBtn">關閉</button>
+       
       </div>
     </div>
   </div>
