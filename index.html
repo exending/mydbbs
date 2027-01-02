@@ -13,7 +13,7 @@
       --card-white: #FFFFFF;
       --text-main: #5D4A4E;
       --text-soft: #968186;
-      --pink: #FFD6E0;
+      ---pink: #FFD6E0;
       --pink-dark: #F4A7B9;
       --mint: #D4F5E9;
       --mint-dark: #8FD4BC;
@@ -366,12 +366,12 @@
       border-radius: 999px;
     }
 
-    /* Grace Cards Grid (Row-first: Left to Right, then Down) */
+    /* Grace Cards Grid (Row-first: Left to Right, Equal Height per Row) */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 16px;
-      align-items: start;
+      align-items: stretch;
     }
 
     .grace-card {
@@ -385,7 +385,7 @@
       gap: 10px;
       border: 2px solid rgba(255, 255, 255, 0.85);
       position: relative;
-      height: auto;
+      height: 100%;
     }
 
     .grace-card:hover {
@@ -411,6 +411,7 @@
     }
 
     .card-text {
+      flex: 1;
       font-size: 0.8rem;
       line-height: 1.5;
       color: #5D4A4E;
