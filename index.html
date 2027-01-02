@@ -586,9 +586,7 @@
     <section class="panel collapsed" id="githubPanel">
       <div class="panel-header github-header" onclick="togglePanel('githubPanel')">
         <span class="panel-title">☁️ 天上的財寶 (GitHub)</span>
-        <div class="panel-header-actions">
-          <button type="button" class="btn btn-lavender btn-sm" id="exportGithubBtn" onclick="event.stopPropagation()">⬆️ 上尖(backup)</button>
-          <button type="button" class="btn btn-sky btn-sm" id="importGithubBtn" onclick="event.stopPropagation()">⬇️ 下留(load)</button>         
+        <div class="panel-header-actions">   
           <span class="toggle-triangle" id="githubToggleTriangle" aria-hidden="true">▸</span>
         </div>
       </div>
@@ -599,6 +597,10 @@
             <button type="button" class="eye-btn" id="togglePatBtn" title="瞎眼·看見">👁️</button>
           </div>
         </div>
+          <div class="row">
+           <button type="button" class="btn btn-lavender btn-sm" id="exportGithubBtn" onclick="event.stopPropagation()">⬆️ 上尖(backup)</button>
+          <button type="button" class="btn btn-sky btn-sm" id="importGithubBtn" onclick="event.stopPropagation()">⬇️ 下留(load)</button>    
+          </div>
         <div class="status-text" id="githubStatus"></div>
       </div>
     </section>
