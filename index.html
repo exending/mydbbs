@@ -53,6 +53,15 @@
       line-height: 1.6;
     }
 
+    body.modal-open {
+      position: fixed;
+      left: 0;
+      right: 0;
+      width: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
     .container {
       max-width: 960px;
       margin: 0 auto;
@@ -451,9 +460,11 @@
       display: none;
       align-items: flex-start;
       justify-content: center;
-      padding: 20px;
+      padding: 18px 12px;
       z-index: 1000;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: none;
     }
 
     .modal-backdrop.open {
@@ -464,8 +475,8 @@
     .modal-card {
       background: var(--card-white);
       width: 100%;
-      max-width: 520px;
-      max-height: calc(100vh - 40px);
+      max-width: 560px;
+      max-height: calc(100dvh - 36px);
       display: flex;
       flex-direction: column;
       border-radius: 28px;
@@ -473,8 +484,9 @@
       box-shadow: 0 20px 50px rgba(93, 74, 78, 0.25);
       border: 4px solid var(--pink);
       animation: popIn 0.22s ease;
-      position: fixed;
-      margin: auto 0;
+      position: relative;
+      margin: 24px auto auto;
+      touch-action: auto;
     }
 
     .modal-header {
@@ -484,6 +496,7 @@
       gap: 6px;
       margin-bottom: 12px;
       flex-wrap: nowrap;
+      flex-shrink: 0;
       min-width: 0;
     }
 
@@ -508,7 +521,6 @@
       flex-shrink: 0;
     }
 
-    /* 只針對芥菜種子與大山挪移按鈕等比縮小約 0.8（不改版面佔位） */
     #modalUpdateBtn,
     #modalDeleteBtn {
       font-size: 0.74rem;
@@ -530,9 +542,9 @@
     /* Modal Editable Textarea */
     .modal-content-input {
       width: 100%;
-      min-height: 80px;
-      max-height: calc(100vh - 160px);
-      font-size: 0.85rem;
+      flex: 1 1 auto;
+      min-height: 120px;
+      font-size: 0.9rem;
       line-height: 1.75;
       color: var(--text-main);
       background: #FFFAFB;
@@ -542,6 +554,8 @@
       margin-bottom: 0;
       resize: vertical;
       overflow-y: auto;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
     }
 
     /* Toast */
@@ -602,8 +616,17 @@
         grid-template-columns: 1fr;
         gap: 12px;
       }
+      .modal-backdrop {
+        padding: 12px;
+      }
       .modal-card {
+        width: 100%;
+        max-width: none;
+        height: calc(100dvh - 36px);
+        max-height: calc(100dvh - 36px);
+        margin: 18px auto auto;
         padding: 14px 12px;
+        border-radius: 22px;
       }
       .modal-header {
         gap: 3px;
@@ -626,6 +649,11 @@
         width: 28px;
         height: 28px;
         font-size: 0.78rem;
+      }
+      .modal-content-input {
+        font-size: 0.9rem;
+        padding: 12px 14px;
+        resize: none;
       }
     }
   </style>
@@ -734,6 +762,7 @@
     let records = [];
     let currentSha = null;
     let activeModalDate = null;
+    let savedScrollY = 0;
 
     // Elements
     const totalBadge = document.getElementById('totalBadge');
@@ -1019,10 +1048,30 @@
 
     // Auto-resize Modal Textarea to fit content (up to max viewport height)
     function autoResizeModalTextarea() {
+      const isMobile = window.innerWidth <= 540;
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      if (isMobile) {
+        const availH = Math.max(180, vh - 120);
+        modalGraceInput.style.height = `${availH}px`;
+        return;
+      }
       modalGraceInput.style.height = 'auto';
-      const maxH = Math.max(120, window.innerHeight - 160);
+      const maxH = Math.max(140, vh - 160);
       const nextH = Math.min(modalGraceInput.scrollHeight + 4, maxH);
       modalGraceInput.style.height = `${nextH}px`;
+    }
+
+    // Lock / Unlock background scroll while Modal is open
+    function lockBackgroundScroll() {
+      savedScrollY = window.scrollY || window.pageYOffset || 0;
+      document.body.style.top = `-${savedScrollY}px`;
+      document.body.classList.add('modal-open');
+    }
+
+    function unlockBackgroundScroll() {
+      document.body.classList.remove('modal-open');
+      document.body.style.top = '';
+      window.scrollTo({ top: savedScrollY, behavior: 'instant' });
     }
 
     // Modal (Editable)
@@ -1032,17 +1081,19 @@
       activeModalDate = date;
       modalDate.textContent = item.date;
       modalGraceInput.value = item.grace;
+      lockBackgroundScroll();
       modalBackdrop.classList.add('open');
       autoResizeModalTextarea();
       setTimeout(() => {
         autoResizeModalTextarea();
-        modalGraceInput.focus();
+        modalGraceInput.focus({ preventScroll: true });
       }, 60);
     }
 
     function closeModal() {
       modalBackdrop.classList.remove('open');
       activeModalDate = null;
+      unlockBackgroundScroll();
     }
 
     // Save / Update / Delete (All trigger GitHub sync)
@@ -1268,6 +1319,11 @@
     window.addEventListener('resize', () => {
       if (modalBackdrop.classList.contains('open')) autoResizeModalTextarea();
     });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        if (modalBackdrop.classList.contains('open')) autoResizeModalTextarea();
+      });
+    }
 
     modalUpdateBtn.addEventListener('click', updateFromModal);
 
