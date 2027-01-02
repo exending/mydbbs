@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-tw">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -104,7 +104,7 @@
     .subtitle {
       margin-top: 12px;
       color: var(--text-soft);
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
 
     /* Collapsible Panels */
@@ -122,7 +122,6 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
       padding: 14px 20px;
       cursor: pointer;
       user-select: none;
@@ -149,25 +148,13 @@
       gap: 8px;
     }
 
-    .panel-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-left: auto;
-    }
-
-    .toggle-triangle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
+    .toggle-badge {
+      font-size: 0.85rem;
+      padding: 4px 12px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.85);
       color: var(--text-soft);
-      font-size: 0.9rem;
-      transition: transform 0.2s ease;
-      flex-shrink: 0;
+      font-weight: 500;
     }
 
     .panel-body {
@@ -261,7 +248,6 @@
       color: var(--text-main);
       transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
       box-shadow: 0 4px 10px rgba(150, 120, 130, 0.14);
-      white-space: nowrap;
     }
 
     .btn:hover {
@@ -272,11 +258,6 @@
 
     .btn:active {
       transform: translateY(0);
-    }
-
-    .btn-sm {
-      padding: 6px 13px;
-      font-size: 0.84rem;
     }
 
     .btn-pink { background: var(--pink); }
@@ -364,7 +345,7 @@
       border-radius: 999px;
     }
 
-    /* Masonry Cards Grid */
+    /* Masonry Cards Grid (auto-size to fit all text) */
     .cards-grid {
       columns: 220px auto;
       column-gap: 16px;
@@ -467,19 +448,6 @@
       padding: 5px 16px;
       border-radius: 999px;
       margin-bottom: 14px;
-      padding-right: 18px;
-    }
-
-    #modalCloseBtn {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      justify-content: center;
-      border-radius: 999px;
-      font-size: 0.95rem;
     }
 
     .modal-content {
@@ -550,14 +518,6 @@
         font-size: 0.85rem;
         padding: 4px 12px;
       }
-      .panel-header {
-        padding: 12px 14px;
-        font-size: 0.98rem;
-      }
-      .btn-sm {
-        padding: 5px 10px;
-        font-size: 0.78rem;
-      }
       .cards-grid {
         columns: 150px auto;
         column-gap: 12px;
@@ -573,41 +533,37 @@
     <header>
       <div class="title-wrap">
         <div class="site-title">🐷 恩典存錢筒</div>
-        <span class="total-badge" id="totalBadge">🪙 恩典總資產 0 </span>
+        <span class="total-badge" id="totalBadge">🪙 已存入 0 筆恩典</span>
       </div>
       <p class="subtitle">~ Enter his gates with thanksgiving and his courts with praise ~</p>
     </header>
 
     <!-- 1. GitHub Sync Panel (Collapsible) -->
-    <section class="panel collapsed" id="githubPanel">
+    <section class="panel" id="githubPanel">
       <div class="panel-header github-header" onclick="togglePanel('githubPanel')">
         <span class="panel-title">☁️ 雲端存摺同步 (GitHub)</span>
-        <div class="panel-header-actions">
-          <button type="button" class="btn btn-lavender btn-sm" id="exportGithubBtn" onclick="event.stopPropagation()">⬆️ 下流(export)</button>
-          <span class="toggle-triangle" id="githubToggleTriangle" aria-hidden="true">▸</span>
-        </div>
+        <span class="toggle-badge" id="githubToggleBadge">收合</span>
       </div>
       <div class="panel-body">
         <div class="row">
           <div class="pat-input-wrap">
-            <input type="password" id="patInput" placeholder="請輸入 GitHub PAT" autocomplete="off" />
-            <button type="button" class="eye-btn" id="togglePatBtn" title="瞎眼·看見">👁️</button>
+            <input type="password" id="patInput" placeholder="請輸入 GitHub PAT（會自動記憶並更新）" autocomplete="off" />
+            <button type="button" class="eye-btn" id="togglePatBtn" title="顯示/隱藏">👁️</button>
           </div>
         </div>
         <div class="row">
-          <button type="button" class="btn btn-sky" id="importGithubBtn">⬇️ 上尖(load)</button>
+          <button type="button" class="btn btn-sky" id="importGithubBtn">⬇️ 匯入恩典存摺</button>
+          <button type="button" class="btn btn-lavender" id="exportGithubBtn">⬆️ 備份至雲端</button>
         </div>
         <div class="status-text" id="githubStatus"></div>
       </div>
     </section>
 
     <!-- 2. Entry Editor Panel (Collapsible) -->
-    <section class="panel collapsed" id="editorPanel">
+    <section class="panel" id="editorPanel">
       <div class="panel-header editor-header" onclick="togglePanel('editorPanel')">
         <span class="panel-title">🪙 投下今日恩典</span>
-        <div class="panel-header-actions">
-          <span class="toggle-triangle" id="editorToggleTriangle" aria-hidden="true">▸</span>
-        </div>
+        <span class="toggle-badge" id="editorToggleBadge">收合</span>
       </div>
       <div class="panel-body">
         <div class="row">
@@ -619,8 +575,8 @@
         </div>
         <div class="row">
           <button type="button" class="btn btn-pink" id="saveBtn">💰 存入恩典</button>
-          <button type="button" class="btn btn-danger" id="deleteCurrentBtn" style="display:none;">🗑️ 遭難之日</button>
-          <button type="button" class="btn btn-mint" id="exportLocalBtn">📥 恩典永流 (local)</button>
+          <button type="button" class="btn btn-danger" id="deleteCurrentBtn" style="display:none;">🗑️ 取出刪除此日</button>
+          <button type="button" class="btn btn-mint" id="exportLocalBtn">📥 恩典滿溢 (匯出CSV)</button>
         </div>
       </div>
     </section>
@@ -628,9 +584,9 @@
     <!-- 3. Year Filter & Count -->
     <div class="filter-bar">
       <div class="filter-left">
-        <span class="filter-label">📅 年歲冠冕：</span>
+        <span class="filter-label">📅 以年歲為冠冕：</span>
         <select id="yearSelect">
-          <option value="all">Total</option>
+          <option value="all">全部年份</option>
         </select>
         <span class="count-pill" id="countPill">已存入 0 筆恩典</span>
       </div>
@@ -643,12 +599,12 @@
   <!-- Zoom Modal -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal-card">
-      <button type="button" class="btn btn-pink" id="modalCloseBtn" aria-label="關閉">X</button>
       <div class="modal-date" id="modalDate"></div>
       <div class="modal-content" id="modalContent"></div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-butter" id="modalEditBtn">✏️ 編輯</button>
+        <button type="button" class="btn btn-butter" id="modalEditBtn">✏️ 編輯存款</button>
         <button type="button" class="btn btn-danger" id="modalDeleteBtn">🗑️ 刪除</button>
+        <button type="button" class="btn btn-pink" id="modalCloseBtn">關閉</button>
       </div>
     </div>
   </div>
@@ -739,17 +695,13 @@
       }, 2600);
     }
 
-    function syncPanelTriangle(panel) {
-      const triangle = panel.querySelector('.toggle-triangle');
-      if (triangle) {
-        triangle.textContent = panel.classList.contains('collapsed') ? '▸' : '▾';
-      }
-    }
-
     function togglePanel(id) {
       const panel = document.getElementById(id);
-      panel.classList.toggle('collapsed');
-      syncPanelTriangle(panel);
+      const isCollapsed = panel.classList.toggle('collapsed');
+      const badge = panel.querySelector('.toggle-badge');
+      if (badge) {
+        badge.textContent = isCollapsed ? '展開' : '收合';
+      }
     }
 
     // CSV Parser & Serializer (supports quotes & newlines)
@@ -909,7 +861,7 @@
       }
 
       const years = Object.keys(yearCounts).sort((a, b) => b.localeCompare(a));
-      yearSelect.innerHTML = `<option value="all">Total</option>`;
+      yearSelect.innerHTML = `<option value="all">全部年份</option>`;
       for (const y of years) {
         const opt = document.createElement('option');
         opt.value = y;
@@ -934,7 +886,11 @@
 
       filtered.sort((a, b) => b.date.localeCompare(a.date));
 
-      countPill.textContent = `存入 ${filtered.length} 筆恩典`;
+      if (selectedYear === 'all') {
+        countPill.textContent = `已存入 ${filtered.length} 筆恩典`;
+      } else {
+        countPill.textContent = `${selectedYear} 年存入 ${filtered.length} 筆`;
+      }
 
       cardsGrid.innerHTML = '';
       if (filtered.length === 0) {
@@ -1169,7 +1125,8 @@
       syncEditorWithDate();
       const editorPanel = document.getElementById('editorPanel');
       editorPanel.classList.remove('collapsed');
-      syncPanelTriangle(editorPanel);
+      const badge = editorPanel.querySelector('.toggle-badge');
+      if (badge) badge.textContent = '收合';
       closeModal();
       graceInput.focus();
       editorPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1184,9 +1141,6 @@
 
     // Init on page load / refresh
     function init() {
-      syncPanelTriangle(document.getElementById('githubPanel'));
-      syncPanelTriangle(document.getElementById('editorPanel'));
-
       const savedPat = localStorage.getItem(STORAGE_KEY_PAT);
       if (savedPat) {
         patInput.value = savedPat;
