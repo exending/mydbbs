@@ -13,8 +13,8 @@
       --card-white: #FFFFFF;
       --text-main: #5D4A4E;
       --text-soft: #968186;
-      --pink: #F8C8DC;
-      --pink-dark: #E8A0B8;
+      --pink: #FFD6E0;
+      --pink-dark: #F4A7B9;
       --mint: #D4F5E9;
       --mint-dark: #8FD4BC;
       --lavender: #E5D9F2;
@@ -366,17 +366,15 @@
       border-radius: 999px;
     }
 
-    /* Masonry Cards Grid */
+    /* Grace Cards Grid (Row-first: Left to Right, then Down) */
     .cards-grid {
-      columns: 220px auto;
-      column-gap: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      align-items: start;
     }
 
     .grace-card {
-      break-inside: avoid;
-      -webkit-column-break-inside: avoid;
-      page-break-inside: avoid;
-      margin-bottom: 16px;
       border-radius: var(--radius-md);
       padding: 16px 14px;
       cursor: pointer;
@@ -421,7 +419,7 @@
     }
 
     .empty-state {
-      column-span: all;
+      grid-column: 1 / -1;
       text-align: center;
       padding: 46px 20px;
       background: var(--card-white);
@@ -563,11 +561,8 @@
         font-size: 0.78rem;
       }
       .cards-grid {
-        columns: 150px auto;
-        column-gap: 12px;
-      }
-      .grace-card {
-        margin-bottom: 12px;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 12px;
       }
     }
   </style>
@@ -597,11 +592,11 @@
             <button type="button" class="eye-btn" id="togglePatBtn" title="瞎眼·看見">👁️</button>
           </div>
         </div>
-          <div class="row">
-           <button type="button" class="btn btn-lavender btn-sm" id="exportGithubBtn" onclick="event.stopPropagation()">⬆️ 上尖(backup)</button>
+        <div class="row">
+          <button type="button" class="btn btn-lavender btn-sm" id="exportGithubBtn" onclick="event.stopPropagation()">⬆️ 上尖(backup)</button>
           <button type="button" class="btn btn-sky btn-sm" id="importGithubBtn" onclick="event.stopPropagation()">⬇️ 下留(load)</button>    
           <div class="status-text" id="githubStatus"></div>
-          </div> 
+        </div> 
       </div>
     </section>
 
