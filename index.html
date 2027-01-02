@@ -1061,7 +1061,7 @@
         renderAll();
         syncEditorWithDate();
         githubStatus.textContent = `✅ 已同步最新恩典存摺（共 ${records.length} 筆）`;
-        if (!silentIfNoPat) showToast('已成功匯入雲端恩典存摺！');
+        if (!silentIfNoPat) showToast('已成功載入雲端存摺！');
       } catch (err) {
         githubStatus.textContent = `⚠️ 暫時無法連線至 GitHub（${err.message}），顯示本機快取資料`;
       }
