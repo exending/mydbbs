@@ -542,8 +542,9 @@
     /* Modal Editable Textarea */
     .modal-content-input {
       width: 100%;
-      flex: 1 1 auto;
-      min-height: 120px;
+      flex: 0 1 auto;
+      min-height: 96px;
+      max-height: calc(100dvh - 130px);
       font-size: 0.9rem;
       line-height: 1.75;
       color: var(--text-main);
@@ -554,6 +555,7 @@
       margin-bottom: 0;
       resize: vertical;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
       overscroll-behavior: contain;
     }
@@ -622,7 +624,7 @@
       .modal-card {
         width: 100%;
         max-width: none;
-        height: calc(100dvh - 36px);
+        height: auto;
         max-height: calc(100dvh - 36px);
         margin: 18px auto auto;
         padding: 14px 12px;
@@ -654,6 +656,7 @@
         font-size: 0.9rem;
         padding: 12px 14px;
         resize: none;
+        max-height: calc(100dvh - 120px);
       }
     }
   </style>
@@ -1048,15 +1051,10 @@
 
     // Auto-resize Modal Textarea to fit content (up to max viewport height)
     function autoResizeModalTextarea() {
-      const isMobile = window.innerWidth <= 540;
       const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-      if (isMobile) {
-        const availH = Math.max(180, vh - 120);
-        modalGraceInput.style.height = `${availH}px`;
-        return;
-      }
+      const maxH = Math.max(120, vh - 130);
+
       modalGraceInput.style.height = 'auto';
-      const maxH = Math.max(140, vh - 160);
       const nextH = Math.min(modalGraceInput.scrollHeight + 4, maxH);
       modalGraceInput.style.height = `${nextH}px`;
     }
@@ -1314,6 +1312,37 @@
     modalBackdrop.addEventListener('click', (e) => {
       if (e.target === modalBackdrop) closeModal();
     });
+
+    // 防止 Modal 開啟時滑動穿透到背景（特別針對 iOS / Android）
+    let touchStartY = 0;
+
+    modalBackdrop.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    modalBackdrop.addEventListener('touchmove', (e) => {
+      if (e.target !== modalGraceInput) {
+        e.preventDefault();
+        return;
+      }
+
+      const el = modalGraceInput;
+      if (el.scrollHeight <= el.clientHeight) {
+        e.preventDefault();
+        return;
+      }
+
+      const currentY = e.touches[0].clientY;
+      const deltaY = currentY - touchStartY;
+      const isAtTop = el.scrollTop <= 0;
+      const isAtBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+
+      if ((isAtTop && deltaY > 0) || (isAtBottom && deltaY < 0)) {
+        e.preventDefault();
+      }
+    }, { passive: false });
 
     modalGraceInput.addEventListener('input', autoResizeModalTextarea);
     window.addEventListener('resize', () => {
