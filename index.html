@@ -542,19 +542,18 @@
     <section class="panel" id="githubPanel">
       <div class="panel-header github-header" onclick="togglePanel('githubPanel')">
         <span class="panel-title">☁️ 雲端存摺同步 (GitHub)</span>
-        <button type="button" class="btn btn-lavender" id="exportGithubBtn">⬆️ 備份至雲端</button>
         <span class="toggle-badge" id="githubToggleBadge">收合</span>
       </div>
       <div class="panel-body">
         <div class="row">
           <div class="pat-input-wrap">
             <input type="password" id="patInput" placeholder="請輸入 GitHub PAT（會自動記憶並更新）" autocomplete="off" />
-            <button type="button" class="eye-btn" id="togglePatBtn" title="顯示/隱藏">👁️</button>
+            <button type="button" class="eye-btn" id="togglePatBtn" title="瞎眼·看見">👁️</button>
           </div>
         </div>
         <div class="row">
-          <button type="button" class="btn btn-sky" id="importGithubBtn">⬇️ 匯入恩典存摺</button>
-          <button type="button" class="btn btn-lavender" id="exportGithubBtn">⬆️ 備份至雲端</button>
+          <button type="button" class="btn btn-sky" id="importGithubBtn">⬇️ 上兼(load)</button>
+          <button type="button" class="btn btn-lavender" id="exportGithubBtn">⬆️ 下流(export)</button>
         </div>
         <div class="status-text" id="githubStatus"></div>
       </div>
@@ -576,8 +575,8 @@
         </div>
         <div class="row">
           <button type="button" class="btn btn-pink" id="saveBtn">💰 存入恩典</button>
-          <button type="button" class="btn btn-danger" id="deleteCurrentBtn" style="display:none;">🗑️ 取出刪除此日</button>
-          <button type="button" class="btn btn-mint" id="exportLocalBtn">📥 恩典滿溢 (匯出CSV)</button>
+          <button type="button" class="btn btn-danger" id="deleteCurrentBtn" style="display:none;">🗑️ 移除此日</button>
+          <button type="button" class="btn btn-mint" id="exportLocalBtn">📥 恩典滿溢 (local file)</button>
         </div>
       </div>
     </section>
@@ -862,7 +861,7 @@
       }
 
       const years = Object.keys(yearCounts).sort((a, b) => b.localeCompare(a));
-      yearSelect.innerHTML = `<option value="all">全部年份</option>`;
+      yearSelect.innerHTML = `<option value="all">Total</option>`;
       for (const y of years) {
         const opt = document.createElement('option');
         opt.value = y;
@@ -888,9 +887,9 @@
       filtered.sort((a, b) => b.date.localeCompare(a.date));
 
       if (selectedYear === 'all') {
-        countPill.textContent = `存入 ${filtered.length} 恩典`;
+        countPill.textContent = `存入 ${filtered.length} 筆恩典`;
       } else {
-        countPill.textContent = `存入 ${filtered.length} 恩典`;
+        countPill.textContent = `存入 ${filtered.length} 筆恩典`;
       }
 
       cardsGrid.innerHTML = '';
