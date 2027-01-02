@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -104,7 +104,7 @@
     .subtitle {
       margin-top: 12px;
       color: var(--text-soft);
-      font-size: 0.95rem;
+      font-size: 1rem;
     }
 
     /* Collapsible Panels */
@@ -533,7 +533,7 @@
     <header>
       <div class="title-wrap">
         <div class="site-title">🐷 恩典存錢筒</div>
-        <span class="total-badge" id="totalBadge">🪙 已存入 0 筆恩典</span>
+        <span class="total-badge" id="totalBadge">🪙 恩典總資產 0 </span>
       </div>
       <p class="subtitle">~ Enter his gates with thanksgiving and his courts with praise ~</p>
     </header>
@@ -586,7 +586,7 @@
       <div class="filter-left">
         <span class="filter-label">📅 以年歲為冠冕：</span>
         <select id="yearSelect">
-          <option value="all">全部年份</option>
+          <option value="all">Total</option>
         </select>
         <span class="count-pill" id="countPill">已存入 0 筆恩典</span>
       </div>
@@ -887,9 +887,9 @@
       filtered.sort((a, b) => b.date.localeCompare(a.date));
 
       if (selectedYear === 'all') {
-        countPill.textContent = `已存入 ${filtered.length} 筆恩典`;
+        countPill.textContent = `存入 ${filtered.length} 恩典`;
       } else {
-        countPill.textContent = `${selectedYear} 年存入 ${filtered.length} 筆`;
+        countPill.textContent = `存入 ${filtered.length} 恩典`;
       }
 
       cardsGrid.innerHTML = '';
