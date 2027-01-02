@@ -1,8 +1,3 @@
-按鈕重疊主要是因為 `transform: scale(0.8)` 只會縮放視覺、不會縮小實際排版佔位，加上 `gap: 2px` 與絕對定位的 `#modalCloseBtn` 在窄螢幕下容易擠在一起。
-
-這次改用**實際尺寸等比縮小**（字級、內距與間距約 0.8 倍）取代 `scale`，並把 `X` 關閉鈕整合進 `.modal-header` flex 列中，避免重疊且手機仍維持同一列：
-
-```html
 <!DOCTYPE html>
 <html lang="zh-Hant-tw">
 <head>
@@ -1306,5 +1301,3 @@
   </script>
 </body>
 </html>
-
-```
