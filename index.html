@@ -323,14 +323,17 @@
       border-radius: 999px;
     }
 
-    /* Grid Cards */
+    /* Masonry Cards Grid (auto-size to fit all text) */
     .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 16px;
+      columns: 220px auto;
+      column-gap: 16px;
     }
 
     .grace-card {
+      break-inside: avoid;
+      -webkit-column-break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 16px;
       border-radius: var(--radius-md);
       padding: 16px 14px;
       cursor: pointer;
@@ -338,15 +341,14 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      min-height: 128px;
+      gap: 10px;
       border: 2px solid rgba(255, 255, 255, 0.85);
       position: relative;
-      overflow: hidden;
+      height: auto;
     }
 
     .grace-card:hover {
-      transform: translateY(-4px) scale(1.02);
+      transform: translateY(-4px) scale(1.01);
       box-shadow: var(--shadow-hover);
     }
 
@@ -368,18 +370,15 @@
     }
 
     .card-text {
-      font-size: 0.93rem;
+      font-size: 0.95rem;
+      line-height: 1.65;
       color: #5D4A4E;
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
       word-break: break-word;
       white-space: pre-wrap;
     }
 
     .empty-state {
-      grid-column: 1 / -1;
+      column-span: all;
       text-align: center;
       padding: 46px 20px;
       background: var(--card-white);
@@ -491,8 +490,11 @@
         padding: 8px 22px;
       }
       .cards-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
+        columns: 150px auto;
+        column-gap: 12px;
+      }
+      .grace-card {
+        margin-bottom: 12px;
       }
     }
   </style>
@@ -501,14 +503,14 @@
   <div class="container">
     <header>
       <div class="site-title">🍬 恩典屬來寶</div>
-      <p class="subtitle">每天數算一點小恩典，把感謝收進可愛的馬卡龍盒子裡</p>
+      <p class="subtitle">~Enter his gates with thanksgiving and his courts with praise ~</p>
     </header>
 
     <!-- 1. GitHub Sync Panel (Collapsible) -->
     <section class="panel" id="githubPanel">
       <div class="panel-header github-header" onclick="togglePanel('githubPanel')">
         <span class="panel-title">☁️ GitHub 同步</span>
-        <span class="toggle-badge">收合 / 展開</span>
+        <span class="toggle-badge">-</span>
       </div>
       <div class="panel-body">
         <div class="row">
@@ -529,20 +531,20 @@
     <section class="panel" id="editorPanel">
       <div class="panel-header editor-header" onclick="togglePanel('editorPanel')">
         <span class="panel-title">✏️ 寫下恩典小語</span>
-        <span class="toggle-badge">收合 / 展開</span>
+        <span class="toggle-badge">-</span>
       </div>
       <div class="panel-body">
         <div class="row">
           <input type="date" id="dateInput" />
-          <span class="mode-badge mode-new" id="modeBadge">✨ 新增模式</span>
+          <span class="mode-badge mode-new" id="modeBadge">✨ ADD</span>
         </div>
         <div class="row">
           <textarea id="graceInput" placeholder="今天有什麼值得感謝的小恩典呢？"></textarea>
         </div>
         <div class="row">
-          <button type="button" class="btn btn-pink" id="saveBtn">💾 儲存恩典</button>
+          <button type="button" class="btn btn-pink" id="saveBtn">💾 存下恩典</button>
           <button type="button" class="btn btn-danger" id="deleteCurrentBtn" style="display:none;">🗑️ 刪除此日</button>
-          <button type="button" class="btn btn-mint" id="exportLocalBtn">📥 匯出 CSV</button>
+          <button type="button" class="btn btn-mint" id="exportLocalBtn">📥 恩典滿溢</button>
         </div>
       </div>
     </section>
@@ -550,9 +552,9 @@
     <!-- 3. Year Filter & Count -->
     <div class="filter-bar">
       <div class="filter-left">
-        <span class="filter-label">📅 年份篩選：</span>
+        <span class="filter-label">📅 以年歲為冠冕：</span>
         <select id="yearSelect">
-          <option value="all">全部年份</option>
+          <option value="all">記載冊上</option>
         </select>
         <span class="count-pill" id="countPill">共 0 筆恩典</span>
       </div>
