@@ -13,7 +13,7 @@
       --card-white: #FFFFFF;
       --text-main: #5D4A4E;
       --text-soft: #968186;
-      ---pink: #FFD6E0;
+      --pink: #FFD6E0;
       --pink-dark: #F4A7B9;
       --mint: #D4F5E9;
       --mint-dark: #8FD4BC;
@@ -99,6 +99,18 @@
       border-radius: 999px;
       box-shadow: 0 3px 10px rgba(186, 150, 158, 0.18);
       white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .total-badge:hover {
+      transform: translateY(-2px);
+      background: #FFFFFF;
+      box-shadow: 0 6px 14px rgba(186, 150, 158, 0.26);
+    }
+
+    .total-badge:active {
+      transform: translateY(0);
     }
 
     .subtitle {
@@ -562,7 +574,7 @@
         font-size: 0.78rem;
       }
       .cards-grid {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        grid-template-columns: 1fr;
         gap: 12px;
       }
     }
@@ -573,7 +585,7 @@
     <header>
       <div class="title-wrap">
         <div class="site-title">💝恩典存錢筒💎</div>
-        <span class="total-badge" id="totalBadge">👑 恩典總資產 0 </span>
+        <span class="total-badge" id="totalBadge" title="點選下載恩典存摺 CSV">👑 恩典總資產 0 </span>
       </div>
       <p class="subtitle">~ Enter his gates with thanksgiving and his courts with praise ~</p>
     </header>
@@ -620,7 +632,6 @@
         <div class="row">
           <button type="button" class="btn btn-pink" id="saveBtn">💰 存入恩典</button>
           <button type="button" class="btn btn-danger" id="deleteCurrentBtn" style="display:none;">🗑️ 遭難之日</button>
-          <button type="button" class="btn btn-mint" id="exportLocalBtn">📥 恩典永流 (Download)</button>
         </div>
       </div>
     </section>
@@ -685,7 +696,6 @@
     const graceInput = document.getElementById('graceInput');
     const saveBtn = document.getElementById('saveBtn');
     const deleteCurrentBtn = document.getElementById('deleteCurrentBtn');
-    const exportLocalBtn = document.getElementById('exportLocalBtn');
 
     const yearSelect = document.getElementById('yearSelect');
     const countPill = document.getElementById('countPill');
@@ -1181,7 +1191,7 @@
     dateInput.addEventListener('change', syncEditorWithDate);
     saveBtn.addEventListener('click', saveEntry);
     deleteCurrentBtn.addEventListener('click', () => deleteByDate(dateInput.value));
-    exportLocalBtn.addEventListener('click', exportLocalCSV);
+    totalBadge.addEventListener('click', exportLocalCSV);
 
     yearSelect.addEventListener('change', renderCards);
 
