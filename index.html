@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>$$恩典存錢筒$$</title>
+  <title>恩典存錢筒</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -65,22 +65,44 @@
       padding: 18px 16px;
     }
 
+    .title-wrap {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(120deg, #FFD6E0, #FFF3C4, #D4F5E9);
+      padding: 10px 26px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+    }
+
     .site-title {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      font-size: 2.1rem;
+      gap: 8px;
+      font-size: 2.05rem;
       font-weight: 700;
       color: #6B4E57;
-      background: linear-gradient(120deg, #FFD6E0, #FFF3C4, #D4F5E9);
-      padding: 10px 28px;
-      border-radius: 999px;
-      box-shadow: var(--shadow-soft);
       letter-spacing: 0.06em;
     }
 
+    .total-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.88);
+      color: #6B4E57;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(186, 150, 158, 0.18);
+      white-space: nowrap;
+    }
+
     .subtitle {
-      margin-top: 10px;
+      margin-top: 12px;
       color: var(--text-soft);
       font-size: 0.95rem;
     }
@@ -485,9 +507,16 @@
     }
 
     @media (max-width: 540px) {
+      .title-wrap {
+        padding: 10px 18px;
+        gap: 8px;
+      }
       .site-title {
-        font-size: 1.65rem;
-        padding: 8px 22px;
+        font-size: 1.55rem;
+      }
+      .total-badge {
+        font-size: 0.85rem;
+        padding: 4px 12px;
       }
       .cards-grid {
         columns: 150px auto;
@@ -502,26 +531,29 @@
 <body>
   <div class="container">
     <header>
-      <div class="site-title">🍬 恩典存錢筒</div>
-      <p class="subtitle">~Enter his gates with thanksgiving and his courts with praise ~</p>
+      <div class="title-wrap">
+        <div class="site-title">🐷 恩典存錢筒</div>
+        <span class="total-badge" id="totalBadge">🪙 已存入 0 筆恩典</span>
+      </div>
+      <p class="subtitle">~ Enter his gates with thanksgiving and his courts with praise ~</p>
     </header>
 
     <!-- 1. GitHub Sync Panel (Collapsible) -->
     <section class="panel" id="githubPanel">
       <div class="panel-header github-header" onclick="togglePanel('githubPanel')">
-        <span class="panel-title">☁️ GitHub 同步</span>
-        <span class="toggle-badge">-</span>
+        <span class="panel-title">☁️ 雲端存摺同步 (GitHub)</span>
+        <span class="toggle-badge" id="githubToggleBadge">收合</span>
       </div>
       <div class="panel-body">
         <div class="row">
           <div class="pat-input-wrap">
-            <input type="password" id="patInput" placeholder="請輸入 GitHub PAT（會自動儲存更新）" autocomplete="off" />
+            <input type="password" id="patInput" placeholder="請輸入 GitHub PAT（會自動記憶並更新）" autocomplete="off" />
             <button type="button" class="eye-btn" id="togglePatBtn" title="顯示/隱藏">👁️</button>
           </div>
         </div>
         <div class="row">
-          <button type="button" class="btn btn-sky" id="importGithubBtn">⬇️ 匯入</button>
-          <button type="button" class="btn btn-lavender" id="exportGithubBtn">⬆️ 匯出</button>
+          <button type="button" class="btn btn-sky" id="importGithubBtn">⬇️ 匯入恩典存摺</button>
+          <button type="button" class="btn btn-lavender" id="exportGithubBtn">⬆️ 備份至雲端</button>
         </div>
         <div class="status-text" id="githubStatus"></div>
       </div>
@@ -530,21 +562,21 @@
     <!-- 2. Entry Editor Panel (Collapsible) -->
     <section class="panel" id="editorPanel">
       <div class="panel-header editor-header" onclick="togglePanel('editorPanel')">
-        <span class="panel-title">✏️ 寫下恩典小語</span>
-        <span class="toggle-badge">-</span>
+        <span class="panel-title">🪙 投下今日恩典</span>
+        <span class="toggle-badge" id="editorToggleBadge">收合</span>
       </div>
       <div class="panel-body">
         <div class="row">
           <input type="date" id="dateInput" />
-          <span class="mode-badge mode-new" id="modeBadge">✨ ADD</span>
+          <span class="mode-badge mode-new" id="modeBadge">✨ 新增存款</span>
         </div>
         <div class="row">
-          <textarea id="graceInput" placeholder="今天有什麼值得感謝的小恩典呢？"></textarea>
+          <textarea id="graceInput" placeholder="今天有什麼想存進恩典存錢筒的小確幸或感謝呢？"></textarea>
         </div>
         <div class="row">
-          <button type="button" class="btn btn-pink" id="saveBtn">💾 存下恩典</button>
-          <button type="button" class="btn btn-danger" id="deleteCurrentBtn" style="display:none;">🗑️ 刪除此日</button>
-          <button type="button" class="btn btn-mint" id="exportLocalBtn">📥 恩典滿溢</button>
+          <button type="button" class="btn btn-pink" id="saveBtn">💰 存入恩典</button>
+          <button type="button" class="btn btn-danger" id="deleteCurrentBtn" style="display:none;">🗑️ 取出刪除此日</button>
+          <button type="button" class="btn btn-mint" id="exportLocalBtn">📥 恩典滿溢 (匯出CSV)</button>
         </div>
       </div>
     </section>
@@ -554,9 +586,9 @@
       <div class="filter-left">
         <span class="filter-label">📅 以年歲為冠冕：</span>
         <select id="yearSelect">
-          <option value="all">記載冊上</option>
+          <option value="all">全部年份</option>
         </select>
-        <span class="count-pill" id="countPill">共 0 筆恩典</span>
+        <span class="count-pill" id="countPill">已存入 0 筆恩典</span>
       </div>
     </div>
 
@@ -570,7 +602,7 @@
       <div class="modal-date" id="modalDate"></div>
       <div class="modal-content" id="modalContent"></div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-butter" id="modalEditBtn">✏️ 編輯</button>
+        <button type="button" class="btn btn-butter" id="modalEditBtn">✏️ 編輯存款</button>
         <button type="button" class="btn btn-danger" id="modalDeleteBtn">🗑️ 刪除</button>
         <button type="button" class="btn btn-pink" id="modalCloseBtn">關閉</button>
       </div>
@@ -597,6 +629,7 @@
     let activeModalDate = null;
 
     // Elements
+    const totalBadge = document.getElementById('totalBadge');
     const patInput = document.getElementById('patInput');
     const togglePatBtn = document.getElementById('togglePatBtn');
     const importGithubBtn = document.getElementById('importGithubBtn');
@@ -663,7 +696,12 @@
     }
 
     function togglePanel(id) {
-      document.getElementById(id).classList.toggle('collapsed');
+      const panel = document.getElementById(id);
+      const isCollapsed = panel.classList.toggle('collapsed');
+      const badge = panel.querySelector('.toggle-badge');
+      if (badge) {
+        badge.textContent = isCollapsed ? '展開' : '收合';
+      }
     }
 
     // CSV Parser & Serializer (supports quotes & newlines)
@@ -800,19 +838,21 @@
       const existing = records.find(r => r.date === selectedDate);
       if (existing) {
         graceInput.value = existing.grace;
-        modeBadge.textContent = '✏️ 編輯模式';
+        modeBadge.textContent = '✏️ 編輯存款';
         modeBadge.className = 'mode-badge mode-edit';
         deleteCurrentBtn.style.display = 'inline-flex';
       } else {
         graceInput.value = '';
-        modeBadge.textContent = '✨ 新增模式';
+        modeBadge.textContent = '✨ 新增存款';
         modeBadge.className = 'mode-badge mode-new';
         deleteCurrentBtn.style.display = 'none';
       }
     }
 
-    // Render Year Dropdown & Count Pill & Cards
+    // Render Total Badge, Year Dropdown, Count Pill & Cards
     function renderAll() {
+      totalBadge.textContent = `🪙 已存入 ${records.length} 筆恩典`;
+
       const prevYear = yearSelect.value;
       const yearCounts = {};
       for (const r of records) {
@@ -847,14 +887,14 @@
       filtered.sort((a, b) => b.date.localeCompare(a.date));
 
       if (selectedYear === 'all') {
-        countPill.textContent = `共 ${filtered.length} 筆恩典`;
+        countPill.textContent = `已存入 ${filtered.length} 筆恩典`;
       } else {
-        countPill.textContent = `${selectedYear} 年共 ${filtered.length} 筆`;
+        countPill.textContent = `${selectedYear} 年存入 ${filtered.length} 筆`;
       }
 
       cardsGrid.innerHTML = '';
       if (filtered.length === 0) {
-        cardsGrid.innerHTML = `<div class="empty-state">目前還沒有恩典紀錄喔，快寫下第一筆小美好吧 🍬</div>`;
+        cardsGrid.innerHTML = `<div class="empty-state">存錢筒目前還是空空的，快投下第一筆恩典吧 🐷🪙</div>`;
         return;
       }
 
@@ -895,7 +935,7 @@
         return;
       }
       if (!grace) {
-        showToast('請先寫下一句恩典小語喔！');
+        showToast('請先寫下一句恩典存款喔！');
         return;
       }
 
@@ -904,10 +944,10 @@
 
       if (idx >= 0) {
         records[idx] = { timestamp: nowTs, grace, date };
-        showToast(`已更新 ${date} 的恩典紀錄 ✨`);
+        showToast(`已更新 ${date} 的恩典存款 ✨`);
       } else {
         records.push({ timestamp: nowTs, grace, date });
-        showToast(`已新增 ${date} 的恩典紀錄 🎉`);
+        showToast(`叮咚！已存入 ${date} 的恩典 🪙`);
       }
 
       records.sort((a, b) => b.date.localeCompare(a.date));
@@ -918,7 +958,7 @@
 
     function deleteByDate(date) {
       if (!date) return;
-      if (!confirm(`確定要刪除 ${date} 的恩典紀錄嗎？`)) return;
+      if (!confirm(`確定要刪除 ${date} 的恩典存款嗎？`)) return;
       records = records.filter(r => r.date !== date);
       saveLocal();
       renderAll();
@@ -938,13 +978,13 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('已匯出本機 CSV 檔案 📥');
+      showToast('已匯出本機恩典存摺 CSV 📥');
     }
 
     // GitHub API Load / Import / Export
     async function loadFromGitHub({ silentIfNoPat = false } = {}) {
       const pat = patInput.value.trim();
-      githubStatus.textContent = '⏳ 正在從 GitHub 載入最新資料...';
+      githubStatus.textContent = '⏳ 正在自動匯入 GitHub 恩典存摺...';
 
       try {
         let csvText = '';
@@ -976,22 +1016,22 @@
         saveLocal();
         renderAll();
         syncEditorWithDate();
-        githubStatus.textContent = `✅ 已從 GitHub 載入最新資料（共 ${records.length} 筆）`;
-        if (!silentIfNoPat) showToast('已成功匯入 GitHub 資料！');
+        githubStatus.textContent = `✅ 已同步最新恩典存摺（共 ${records.length} 筆）`;
+        if (!silentIfNoPat) showToast('已成功匯入雲端恩典存摺！');
       } catch (err) {
-        githubStatus.textContent = `⚠️ 無法從 GitHub 載入最新檔案（${err.message}），暫時顯示本機快取`;
+        githubStatus.textContent = `⚠️ 暫時無法連線至 GitHub（${err.message}），顯示本機快取資料`;
       }
     }
 
     async function exportToGitHub() {
       const pat = patInput.value.trim();
       if (!pat) {
-        showToast('請先輸入 GitHub PAT 才能匯出喔！');
+        showToast('請先輸入 GitHub PAT 才能備份至雲端喔！');
         githubStatus.textContent = '⚠️ 尚未輸入 PAT';
         return;
       }
 
-      githubStatus.textContent = '⏳ 正在匯出至 GitHub...';
+      githubStatus.textContent = '⏳ 正在備份恩典存摺至 GitHub...';
       try {
         const apiUrl = `https://api.github.com/repos/${GH_CONFIG.owner}/${GH_CONFIG.repo}/contents/${GH_CONFIG.path}`;
 
@@ -1039,11 +1079,11 @@
 
         const putJson = await putRes.json();
         currentSha = putJson.content?.sha || sha;
-        githubStatus.textContent = `✅ 已成功匯出至 GitHub（共 ${records.length} 筆）`;
-        showToast('已成功匯出至 GitHub ☁️');
+        githubStatus.textContent = `✅ 已成功備份至 GitHub（共 ${records.length} 筆）`;
+        showToast('已成功備份至雲端存摺 ☁️');
       } catch (err) {
-        githubStatus.textContent = `❌ 匯出失敗：${err.message}`;
-        showToast('匯出失敗，請檢查 PAT 權限');
+        githubStatus.textContent = `❌ 備份失敗：${err.message}`;
+        showToast('備份失敗，請檢查 PAT 權限');
       }
     }
 
@@ -1083,10 +1123,13 @@
       if (!activeModalDate) return;
       dateInput.value = activeModalDate;
       syncEditorWithDate();
-      document.getElementById('editorPanel').classList.remove('collapsed');
+      const editorPanel = document.getElementById('editorPanel');
+      editorPanel.classList.remove('collapsed');
+      const badge = editorPanel.querySelector('.toggle-badge');
+      if (badge) badge.textContent = '收合';
       closeModal();
       graceInput.focus();
-      document.getElementById('editorPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      editorPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
     modalDeleteBtn.addEventListener('click', () => {
@@ -1097,7 +1140,7 @@
     });
 
     // Init on page load / refresh
-    (function init() {
+    function init() {
       const savedPat = localStorage.getItem(STORAGE_KEY_PAT);
       if (savedPat) {
         patInput.value = savedPat;
@@ -1108,9 +1151,11 @@
       renderAll();
       syncEditorWithDate();
 
-      // Always reload latest Jehovahjireh.csv from GitHub on open/refresh
+      // Always auto-import latest Jehovahjireh.csv from GitHub on load / refresh
       loadFromGitHub({ silentIfNoPat: true });
-    })();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>
